@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RankGuard Report</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-alt: #f6f7f9;
+    --fg: #1a1d21;
+    --muted: #5b6168;
+    --border: #e1e4e8;
+    --critical: #b42318;
+    --warning: #b25e09;
+    --info: #1f5fa8;
+    --accent: #2563eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c;
+      --bg-alt: #1d2126;
+      --fg: #e7e9ea;
+      --muted: #9aa1a8;
+      --border: #30353b;
+      --critical: #ff6b5e;
+      --warning: #ffb347;
+      --info: #6ab0ff;
+      --accent: #6ab0ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 1.5rem;
+    line-height: 1.5;
+  }
+  header { margin-bottom: 1.25rem; }
+  header h1 { margin: 0 0 0.25rem; font-size: 1.4rem; }
+  .meta { color: var(--muted); font-size: 0.9rem; }
+  .badge {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-top: 0.5rem;
+  }
+  .badge-block { background: var(--critical); color: #fff; }
+  .badge-warn { background: var(--warning); color: #fff; }
+  .badge-pass { background: #2f9e44; color: #fff; }
+  .counts { margin-top: 0.6rem; display: flex; gap: 0.9rem; font-size: 0.9rem; }
+  .count-critical { color: var(--critical); }
+  .count-warning { color: var(--warning); }
+  .count-info { color: var(--info); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    align-items: center;
+    margin: 1rem 0;
+    padding: 0.75rem;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .controls label { font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.3rem; }
+  #search { flex: 1 1 200px; padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 6px;
+            background: var(--bg); color: var(--fg); }
+  #rule-filter { padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 6px;
+                 background: var(--bg); color: var(--fg); }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  caption { text-align: left; font-weight: 600; margin-bottom: 0.4rem; }
+  th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+  tr.sev-critical td.rule-cell { color: var(--critical); }
+  tr.sev-warning td.rule-cell { color: var(--warning); }
+  tr.sev-info td.rule-cell { color: var(--info); }
+  del { background: rgba(180, 35, 24, 0.15); text-decoration: line-through; }
+  ins { background: rgba(47, 158, 68, 0.18); text-decoration: none; }
+  details.related summary { cursor: pointer; color: var(--accent); font-size: 0.85rem; }
+  .empty { color: var(--muted); font-style: italic; padding: 1rem 0; }
+  .hidden-row { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>RankGuard Report</h1>
+  <div class="meta">
+    <div>http://localhost:3000 &rarr; http://localhost:3001</div>
+    <div>Generated: 2026-11-30T00:00:00+00:00</div>
+  </div>
+  <span class="badge badge-block">block</span>
+  <div class="counts">
+    <span class="count-critical">2 critical</span>
+    <span class="count-warning">1 warning</span>
+    <span class="count-info">0 info</span>
+  </div>
+</header>
+
+<div class="controls">
+  <input id="search" type="search" placeholder="Search page, rule, or message...">
+  <label><input type="checkbox" class="sev-filter" value="critical" checked> critical</label>
+  <label><input type="checkbox" class="sev-filter" value="warning" checked> warning</label>
+  <label><input type="checkbox" class="sev-filter" value="info" checked> info</label>
+  <select id="rule-filter">
+    <option value="">All rules</option>
+    <option value="internal_link_broken">internal_link_broken</option><option value="meta_description_changed">meta_description_changed</option><option value="title_changed">title_changed</option>
+  </select>
+</div>
+
+<main>
+
+  <table id="findings-table">
+    <thead>
+      <tr>
+        <th>Rule</th>
+        <th>Page</th>
+        <th>Before -&gt; After</th>
+        <th>Message</th>
+        <th>Clicks</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr class="finding-row sev-critical"
+          data-severity="critical"
+          data-rule="internal_link_broken"
+          data-search="/abuot internal link target returns 404 (linked from 2 pages) internal_link_broken">
+        <td class="rule-cell">internal_link_broken</td>
+        <td>/abuot</td>
+        <td><del>n/a</del> <ins>404</ins></td>
+        <td>
+          Internal link target returns 404 (linked from 2 pages)
+          
+          <details class="related">
+            <summary>2 related page(s)</summary>
+            /, /about
+          </details>
+          
+        </td>
+        <td>120</td>
+      </tr>
+      
+      <tr class="finding-row sev-critical"
+          data-severity="critical"
+          data-rule="title_changed"
+          data-search="/ title tag removed title_changed">
+        <td class="rule-cell">title_changed</td>
+        <td>/</td>
+        <td><del>Acme Widgets</del></td>
+        <td>
+          Title tag removed
+          
+        </td>
+        <td>-</td>
+      </tr>
+      
+      <tr class="finding-row sev-warning"
+          data-severity="warning"
+          data-rule="meta_description_changed"
+          data-search="/products/widget-a meta description removed meta_description_changed">
+        <td class="rule-cell">meta_description_changed</td>
+        <td>/products/widget-a</td>
+        <td><del>A sturdy widget.</del></td>
+        <td>
+          Meta description removed
+          
+        </td>
+        <td>-</td>
+      </tr>
+      
+    </tbody>
+  </table>
+  <p id="no-results" class="empty hidden-row">No findings match the current filters.</p>
+
+</main>
+
+<script>
+(function () {
+  var search = document.getElementById("search");
+  var ruleFilter = document.getElementById("rule-filter");
+  var sevFilters = document.querySelectorAll(".sev-filter");
+  var rows = document.querySelectorAll(".finding-row");
+  var noResults = document.getElementById("no-results");
+
+  function apply() {
+    var query = (search ? search.value : "").toLowerCase();
+    var rule = ruleFilter ? ruleFilter.value : "";
+    var activeSeverities = [];
+    sevFilters.forEach(function (cb) {
+      if (cb.checked) activeSeverities.push(cb.value);
+    });
+
+    var visibleCount = 0;
+    rows.forEach(function (row) {
+      var matchesSeverity = activeSeverities.indexOf(row.getAttribute("data-severity")) !== -1;
+      var matchesRule = !rule || row.getAttribute("data-rule") === rule;
+      var matchesSearch = !query || row.getAttribute("data-search").indexOf(query) !== -1;
+      var visible = matchesSeverity && matchesRule && matchesSearch;
+      row.classList.toggle("hidden-row", !visible);
+      if (visible) visibleCount++;
+    });
+
+    if (noResults) {
+      noResults.classList.toggle("hidden-row", visibleCount !== 0);
+    }
+  }
+
+  if (search) search.addEventListener("input", apply);
+  if (ruleFilter) ruleFilter.addEventListener("change", apply);
+  sevFilters.forEach(function (cb) {
+    cb.addEventListener("change", apply);
+  });
+})();
+</script>
+</body>
+</html>

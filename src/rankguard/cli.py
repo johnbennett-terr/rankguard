@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
 import typer
@@ -16,6 +17,7 @@ from rankguard.diff import diff_site
 from rankguard.impact import adjust as apply_traffic_impact
 from rankguard.impact import load_traffic
 from rankguard.models import Finding, SiteSnapshot
+from rankguard.report.html import render_html
 from rankguard.report.markdown import render as render_markdown
 from rankguard.snapshot.capture import capture_site
 
@@ -48,13 +50,21 @@ def _print_table(findings: list[Finding]) -> None:
     console.print(table)
 
 
-def _write_outputs(findings: list[Finding], json_out: Path | None, md_out: Path | None) -> None:
+def _write_outputs(
+    findings: list[Finding],
+    json_out: Path | None,
+    md_out: Path | None,
+    html_out: Path | None,
+    meta: dict,
+) -> None:
     if json_out:
         json_out.write_text(
             json.dumps([f.model_dump() for f in findings], indent=2), encoding="utf-8"
         )
     if md_out:
         md_out.write_text(render_markdown(findings), encoding="utf-8")
+    if html_out:
+        html_out.write_text(render_html(findings, meta), encoding="utf-8")
 
 
 def _run_diff(
@@ -66,6 +76,7 @@ def _run_diff(
     md_out: Path | None,
     fail_on: str | None,
     traffic_path: Path | None = None,
+    html_out: Path | None = None,
 ) -> int:
     cfg = load_config(config_path)
     findings = diff_site(base_site, head_site, labels)
@@ -78,7 +89,12 @@ def _run_diff(
         )
 
     _print_table(findings)
-    _write_outputs(findings, json_out, md_out)
+    meta = {
+        "base_url": base_site.base_url,
+        "head_url": head_site.base_url,
+        "generated_at": datetime.now(UTC).isoformat(),
+    }
+    _write_outputs(findings, json_out, md_out, html_out, meta)
 
     effective_fail_on = fail_on or cfg.fail_on
     return 1 if should_fail(findings, effective_fail_on) else 0
@@ -109,6 +125,9 @@ def diff(
     config: Path | None = typer.Option(None, "--config", help="Path to rankguard.yml"),
     json_out: Path | None = typer.Option(None, "--json", help="Write findings as JSON"),
     md_out: Path | None = typer.Option(None, "--md", help="Write findings as Markdown"),
+    html_out: Path | None = typer.Option(
+        None, "--html", help="Write findings as a self-contained HTML report"
+    ),
     fail_on: str | None = typer.Option(
         None, "--fail-on", help="critical|warning|never (default: critical, or rankguard.yml)"
     ),
@@ -120,7 +139,15 @@ def diff(
     base_site = asyncio.run(capture_site(base))
     head_site = asyncio.run(capture_site(head))
     exit_code = _run_diff(
-        base_site, head_site, _parse_labels(labels), config, json_out, md_out, fail_on, traffic
+        base_site,
+        head_site,
+        _parse_labels(labels),
+        config,
+        json_out,
+        md_out,
+        fail_on,
+        traffic,
+        html_out,
     )
     raise typer.Exit(code=exit_code)
 
@@ -133,6 +160,9 @@ def diff_snapshots(
     config: Path | None = typer.Option(None, "--config", help="Path to rankguard.yml"),
     json_out: Path | None = typer.Option(None, "--json", help="Write findings as JSON"),
     md_out: Path | None = typer.Option(None, "--md", help="Write findings as Markdown"),
+    html_out: Path | None = typer.Option(
+        None, "--html", help="Write findings as a self-contained HTML report"
+    ),
     fail_on: str | None = typer.Option(
         None, "--fail-on", help="critical|warning|never (default: critical, or rankguard.yml)"
     ),
@@ -144,7 +174,15 @@ def diff_snapshots(
     base_site = SiteSnapshot.model_validate_json(base_file.read_text(encoding="utf-8"))
     head_site = SiteSnapshot.model_validate_json(head_file.read_text(encoding="utf-8"))
     exit_code = _run_diff(
-        base_site, head_site, _parse_labels(labels), config, json_out, md_out, fail_on, traffic
+        base_site,
+        head_site,
+        _parse_labels(labels),
+        config,
+        json_out,
+        md_out,
+        fail_on,
+        traffic,
+        html_out,
     )
     raise typer.Exit(code=exit_code)
 
