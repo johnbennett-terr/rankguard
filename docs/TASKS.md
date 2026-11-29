@@ -110,7 +110,7 @@ are human-approved; no other expected.json edits are allowed.
   and status-code-regression each produce exactly 1 non-info finding.
 - [x] **T10.2** `hreflang_reciprocity` site rule + approved expected.json addition.
   *Done:* tests pass; live eval hits it on /about.
-- [ ] **T10.3** Action fix (uv tool install from action_path, inputs via env).
+- [x] **T10.3** Action fix (uv tool install from action_path, inputs via env).
   *Done:* YAML loads; grep shows no `${{ inputs.` inside any `run:` block;
   `uv tool install .` then `rankguard --help` works from a temp directory outside the repo.
 - [ ] **T10.4** Rerun live eval. *Done:* recall 16/16, 0 FP, precision >= 90%,

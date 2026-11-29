@@ -452,6 +452,32 @@ the rule registry distinguishes page/site scope cleanly.
   now reports both `hreflang_changed` on `/fr/about` and
   `hreflang_reciprocity` on `/about`, nothing else. `uv run pytest` -> 179
   passed, 1 deselected; lint/format clean.
+- **T10.3** done. Replaced the `uv sync` install step with `uv tool install
+  "${{ github.action_path }}/.."` — `github.action_path` always points at
+  this action's own checkout regardless of which repo invoked it, so this
+  is what makes the action actually usable from *other* repos (`uv sync`
+  only worked because action.yml happened to be developed inside
+  rankguard's own repo, where the working directory already was the
+  project). Calls `rankguard diff` directly now instead of `uv run
+  rankguard diff`, since it's installed as a global tool, not a project
+  dependency. Moved every `inputs.*` reference out of the `run:` script
+  bodies into `env:` (`RG_BASE_URL`, `RG_HEAD_URL`, etc.) — `github.*` and
+  `steps.*` references are untouched since the Done check and PLAN 10.3
+  both scope this specifically to `inputs.`. Did not add the
+  `rankguard-report.html` upload-artifact step PLAN 10.3's prose mentions
+  — TASKS.md splits that out as T11.2's job specifically, and the `--html`
+  flag it needs doesn't exist until T11.1; adding it now would reference a
+  file nothing produces yet. Added two tests
+  (`test_action_yml_installs_via_uv_tool_not_uv_sync`,
+  `test_action_yml_never_inlines_inputs_inside_a_run_block` — the latter
+  parses the YAML and checks each step's actual `run:` string, which is
+  stricter than a plain-text grep since it won't false-positive on the
+  `env:` mapping lines that legitimately say `${{ inputs.base-url }}`).
+  Verified live: `uv tool install .` then, from a scratch directory
+  outside the repo with only the user-level PATH, `rankguard --help`
+  printed the full command list (`snapshot`/`diff`/`diff-snapshots`).
+  Uninstalled the tool afterward. `uv run pytest` -> 181 passed, 1
+  deselected; lint/format clean.
 
 ## Questions
 
