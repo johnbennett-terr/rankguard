@@ -3,13 +3,76 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from pathlib import Path
 
 import typer
+from rich.console import Console
+from rich.table import Table
 
+from rankguard.config import filter_findings as apply_config_filters
+from rankguard.config import load_config, should_fail
+from rankguard.diff import diff_site
+from rankguard.models import Finding, SiteSnapshot
+from rankguard.report.markdown import render as render_markdown
 from rankguard.snapshot.capture import capture_site
 
 app = typer.Typer(help="SEO regression detector for pull requests.")
+console = Console()
+
+
+def _parse_labels(labels: str) -> set[str]:
+    return {label.strip() for label in labels.split(",") if label.strip()}
+
+
+def _print_table(findings: list[Finding]) -> None:
+    if not findings:
+        console.print("[green]No SEO regressions detected.[/green]")
+        return
+    table = Table(title="RankGuard findings")
+    table.add_column("Severity")
+    table.add_column("Rule")
+    table.add_column("Page")
+    table.add_column("Message")
+    severity_order = {"critical": 0, "warning": 1, "info": 2}
+    for finding in sorted(findings, key=lambda f: severity_order[f.severity]):
+        color = {"critical": "red", "warning": "yellow", "info": "blue"}[finding.severity]
+        table.add_row(
+            f"[{color}]{finding.severity}[/{color}]",
+            finding.rule_id,
+            finding.page_path,
+            finding.message,
+        )
+    console.print(table)
+
+
+def _write_outputs(findings: list[Finding], json_out: Path | None, md_out: Path | None) -> None:
+    if json_out:
+        json_out.write_text(
+            json.dumps([f.model_dump() for f in findings], indent=2), encoding="utf-8"
+        )
+    if md_out:
+        md_out.write_text(render_markdown(findings), encoding="utf-8")
+
+
+def _run_diff(
+    base_site: SiteSnapshot,
+    head_site: SiteSnapshot,
+    labels: set[str],
+    config_path: Path | None,
+    json_out: Path | None,
+    md_out: Path | None,
+    fail_on: str | None,
+) -> int:
+    cfg = load_config(config_path)
+    findings = diff_site(base_site, head_site, labels)
+    findings = apply_config_filters(findings, cfg)
+
+    _print_table(findings)
+    _write_outputs(findings, json_out, md_out)
+
+    effective_fail_on = fail_on or cfg.fail_on
+    return 1 if should_fail(findings, effective_fail_on) else 0
 
 
 @app.command()
@@ -30,13 +93,45 @@ def snapshot(
 
 
 @app.command()
-def compare(
-    before: str = typer.Argument(..., help="Production site URL"),
-    after: str = typer.Argument(..., help="Preview deployment URL"),
-    llm: bool = typer.Option(False, "--llm", help="Enable LLM-based semantic judgment"),
+def diff(
+    base: str = typer.Option(..., "--base", help="Production site URL"),
+    head: str = typer.Option(..., "--head", help="Preview deployment URL"),
+    labels: str = typer.Option("", "--labels", help="Comma-separated labels"),
+    config: Path | None = typer.Option(None, "--config", help="Path to rankguard.yml"),
+    json_out: Path | None = typer.Option(None, "--json", help="Write findings as JSON"),
+    md_out: Path | None = typer.Option(None, "--md", help="Write findings as Markdown"),
+    fail_on: str | None = typer.Option(
+        None, "--fail-on", help="critical|warning|never (default: critical, or rankguard.yml)"
+    ),
 ) -> None:
-    """Compare BEFORE and AFTER sites and report SEO regressions."""
-    raise NotImplementedError("Implemented in Phase 4 (rankguard diff)")
+    """Snapshot BASE and HEAD, diff them, and report SEO regressions."""
+    base_site = asyncio.run(capture_site(base))
+    head_site = asyncio.run(capture_site(head))
+    exit_code = _run_diff(
+        base_site, head_site, _parse_labels(labels), config, json_out, md_out, fail_on
+    )
+    raise typer.Exit(code=exit_code)
+
+
+@app.command(name="diff-snapshots")
+def diff_snapshots(
+    base_file: Path = typer.Argument(..., help="Base SiteSnapshot JSON file"),
+    head_file: Path = typer.Argument(..., help="Head SiteSnapshot JSON file"),
+    labels: str = typer.Option("", "--labels", help="Comma-separated labels"),
+    config: Path | None = typer.Option(None, "--config", help="Path to rankguard.yml"),
+    json_out: Path | None = typer.Option(None, "--json", help="Write findings as JSON"),
+    md_out: Path | None = typer.Option(None, "--md", help="Write findings as Markdown"),
+    fail_on: str | None = typer.Option(
+        None, "--fail-on", help="critical|warning|never (default: critical, or rankguard.yml)"
+    ),
+) -> None:
+    """Diff two already-captured SiteSnapshot JSON files (offline, no network)."""
+    base_site = SiteSnapshot.model_validate_json(base_file.read_text(encoding="utf-8"))
+    head_site = SiteSnapshot.model_validate_json(head_file.read_text(encoding="utf-8"))
+    exit_code = _run_diff(
+        base_site, head_site, _parse_labels(labels), config, json_out, md_out, fail_on
+    )
+    raise typer.Exit(code=exit_code)
 
 
 if __name__ == "__main__":
