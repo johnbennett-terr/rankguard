@@ -64,7 +64,7 @@ Specs for every task are in docs/PLAN.md.
 
 ## Phase 3 - Rules (PLAN Phase 3)
 - [x] **T3.1** DiffContext + diff_site pairing + label downgrade + registry auto-discovery.
-- [ ] **T3.2** Page rules: status_code_changed, redirect_changed, robots_meta_changed,
+- [x] **T3.2** Page rules: status_code_changed, redirect_changed, robots_meta_changed,
   canonical_changed, title_changed, meta_description_changed, heading_changed.
 - [ ] **T3.3** Page rules: structured_data_changed, hreflang_changed, content_loss.
 - [ ] **T3.4** Site rules: robots_txt_blocked, internal_link_broken, internal_links_lost.

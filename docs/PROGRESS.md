@@ -169,6 +169,27 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   of this with monkeypatched fake rules in tests/test_diff.py, since no
   real rules exist yet (T3.2-T3.4). `uv run pytest` -> 72 passed, 1 skipped;
   lint/format clean.
+- **T3.2** done. Added `rules/base.py::known_hosts(ctx)` (base host + head
+  host + the production domain, for normalizing canonical/redirect targets
+  through `urls.to_path`) and implemented all 7 batch-1 page rules.
+  Notable judgment calls, since the table only gives one-line trigger
+  conditions: `heading_changed` only fires when the *before* page had
+  exactly one H1 and the *after* page doesn't (0 or 2+) — a pure text
+  change while the count stays at 1 is silent, matching "H1 removed or
+  count != 1" rather than "H1 text changed"; `status_code_changed` only
+  fires on a regression *away from* a healthy 2xx (a 404 that was already
+  404 isn't re-flagged); `robots_meta_changed` only fires when noindex/
+  nofollow is newly added, not when it's removed or was already present.
+  35 new tests across 7 files (positive/negative/edge each, plus a shared
+  `tests/test_rules/conftest.py` with `make_page`/`make_ctx` builders) —
+  had to switch their imports from `from tests.test_rules.conftest import`
+  to a relative `from .conftest import`, since `tests/` has no
+  `__init__.py` and isn't an importable top-level package. Updated
+  `test_rule_registry_starts_empty` (now stale — the registry isn't empty
+  anymore) to `test_rule_registry_discovers_page_rules`, asserting the
+  exact set of 7 discovered `RULE_ID`s; ran `ruff check --fix` +
+  `ruff format` to clean up import order and line length across the new
+  files. `uv run pytest` -> 107 passed, 1 skipped; lint/format clean.
 
 ## Questions
 
