@@ -497,6 +497,43 @@ the rule registry distinguishes page/site scope cleanly.
   (precision already clears 90%). `uv run pytest -m live` -> 1 passed in
   ~57s, confirming the script and the test agree. No leftover servers
   after the run (both ports closed). Phase 10 is complete.
+- **T11.1** done. Added `jinja2` as a dependency. `report/html.py::render_html(
+  findings, meta) -> str` is pure (reads the bundled template, no other
+  I/O): precomputes a word-level diff per finding with Python's
+  `difflib.SequenceMatcher` over whitespace-split words, rendering
+  `<del>`/`<ins>` spans with the dynamic text pre-escaped via `html.escape`
+  before being marked `| safe` in the template (so Jinja2's own
+  autoescaping still protects every other field — message, page_path,
+  rule_id — while the deliberately-unescaped diff markup can't be used as
+  an injection vector since only static tags are unescaped, never
+  attacker-controlled text). Verdict badge is `block`/`warn`/`pass` purely
+  from severity composition, independent of `--fail-on` (that's a CLI exit
+  code concern; the badge is informational, matching how CI tools usually
+  color these). One template, `report/templates/report.html.j2`: inline
+  CSS with `prefers-color-scheme` light/dark via custom properties, inline
+  vanilla JS for the severity-checkbox/rule-dropdown/search filtering
+  (toggles a `hidden-row` class, no framework). Wired `--html` into both
+  `diff` and `diff-snapshots`, deriving `meta.base_url`/`head_url` from
+  the `SiteSnapshot.base_url` fields (works for both the live URL-fetching
+  command and the offline JSON-file command) and `generated_at` from
+  `datetime.now(UTC)`. Golden file + no-external-assets regex check +
+  two escaping tests (a `<script>` in both `message` and `page_path`) +
+  filter-element presence + verdict-badge + related-paths + word-diff
+  tests, all in `tests/test_report_html.py`. Added a `live`-marked
+  `tests/test_report_html_live.py` that builds the *actual*
+  `noindex-added` report against running fixture servers and parses it
+  with selectolax (not just substring matching) to confirm `#search`,
+  `#rule-filter`, and the three `.sev-filter` checkboxes genuinely exist
+  as DOM elements — this is the specific check PLAN 11.1's Done note asks
+  for. Also manually verified the Jinja2 template is actually bundled by
+  Hatchling's default wheel build: `uv tool install .`, then from a
+  scratch directory outside the repo, `rankguard diff-snapshots a.json
+  a.json --html out.html` produced a real report (not a
+  template-not-found error) — this matters because T13's playground
+  reuses `render_html` from wherever it's installed, not from a source
+  checkout. Uninstalled the tool afterward. `uv run pytest` -> 190
+  passed, 2 deselected; `uv run pytest -m live` (just the new test) -> 1
+  passed in ~39s; lint/format clean.
 
 ## Questions
 

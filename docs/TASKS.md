@@ -118,7 +118,7 @@ are human-approved; no other expected.json edits are allowed.
   rule(s) in PROGRESS.md Questions; fix only in rule code.
 
 ## Phase 11 - (A) HTML report
-- [ ] **T11.1** `report/html.py` + Jinja2 template + `--html` flag on diff and diff-snapshots.
+- [x] **T11.1** `report/html.py` + Jinja2 template + `--html` flag on diff and diff-snapshots.
   *Done:* golden test, no-external-assets test, escaping test pass; open the
   report generated for `noindex-added` and confirm via a parse test that
   filters/search elements exist.
