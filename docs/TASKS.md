@@ -23,7 +23,7 @@ Specs for every task are in docs/PLAN.md.
   `git commit --amend --no-edit` (HEAD of master, 8b6209b, is the only commit
   containing the key). Add `.env.example` with `MISTRAL_API_KEY=` in a new commit.
   *Done:* `git log --all -p | grep -c mstrl_` prints 0.
-- [ ] **T0.2** Toolchain. `uv python pin 3.12`, delete/recreate `.venv` via `uv sync`.
+- [x] **T0.2** Toolchain. `uv python pin 3.12`, delete/recreate `.venv` via `uv sync`.
   pyproject: replace optional `anthropic` with `mistralai`; add `python-dotenv`,
   `pyyaml`; dev: `pytest-asyncio`, `respx`. Optional extra `render = ["playwright"]`.
   *Done:* `uv run python --version` is 3.12.x and `uv run pytest` passes.

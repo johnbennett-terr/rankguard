@@ -13,6 +13,16 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   committed the already-edited `claude.md` (matches the canonical CLAUDE.md
   content) and the previously-untracked `docs/` directory as separate hygiene
   commits, since they predated this session and aren't tied to a single task id.
+- **T0.2** done. `uv` was not installed on the machine at all (`uv`/`py -m uv`
+  neither on PATH); installed it via `pip install uv` and persisted its Scripts
+  dir onto the user PATH with `setx`-equivalent so future shells have `uv` too.
+  `uv python pin 3.12` downloaded CPython 3.12.16 (took a while — ~21MB, slow
+  link). Deleted the old 3.14 `.venv` and ran `uv sync`. pyproject: `anthropic`
+  -> `mistralai` under the `llm` extra, added `python-dotenv`/`pyyaml` to main
+  deps, added `render = ["playwright"]` extra, added `pytest-asyncio`/`respx`
+  to dev group, and set `asyncio_mode`/`asyncio_default_fixture_loop_scope` +
+  a `live` marker (excluded by default via `addopts`) for the Phase 8 eval test.
+  `uv run python --version` -> 3.12.16; `uv run pytest` -> 11 passed, 1 skipped.
 
 ## Questions
 
