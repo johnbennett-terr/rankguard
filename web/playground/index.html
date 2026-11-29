@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RankGuard Playground</title>
+<style>
+  :root {
+    --bg: #ffffff; --bg-alt: #f6f7f9; --fg: #1a1d21; --muted: #5b6168;
+    --border: #e1e4e8; --accent: #2563eb; --good: #2f9e44; --bad: #b42318;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --bg-alt: #1d2126; --fg: #e7e9ea; --muted: #9aa1a8;
+      --border: #30353b; --accent: #6ab0ff; --good: #5ec26a; --bad: #ff6b5e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg); margin: 0; padding: 1.5rem;
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; line-height: 1.5;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 0.25rem; }
+  .sub { color: var(--muted); margin: 0 0 1.25rem; }
+  .explainer {
+    background: var(--bg-alt); border: 1px solid var(--border); border-radius: 8px;
+    padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem;
+  }
+  .panel {
+    background: var(--bg-alt); border: 1px solid var(--border); border-radius: 8px;
+    padding: 1.25rem; margin-bottom: 1.5rem;
+  }
+  label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem; }
+  input[type="url"], select {
+    width: 100%; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--bg); color: var(--fg); font-size: 0.95rem; margin-bottom: 0.9rem;
+  }
+  .row { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .row > div { flex: 1 1 260px; }
+  button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: 0.6rem 1.2rem; font-size: 0.95rem; cursor: pointer;
+  }
+  button:disabled { opacity: 0.6; cursor: default; }
+  .demo-row { display: flex; gap: 0.75rem; align-items: center; margin-top: 0.5rem; flex-wrap: wrap; }
+  .status { margin-top: 0.9rem; font-size: 0.9rem; color: var(--muted); }
+  .status.error { color: var(--bad); }
+  .links { margin-top: 1.5rem; font-size: 0.9rem; }
+  .links a { color: var(--accent); text-decoration: none; }
+  iframe {
+    width: 100%; height: 70vh; border: 1px solid var(--border); border-radius: 8px;
+    background: #fff;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>RankGuard Playground</h1>
+  <p class="sub">Paste a production URL and a preview URL to find SEO regressions.</p>
+
+  <div class="explainer">
+    RankGuard crawls both sites and checks for removed titles, newly-added
+    <code>noindex</code>, broken canonicals, lost structured data, content that
+    only renders after client-side JS, broken internal links, hreflang
+    reciprocity, and more — then weights what it finds by how much traffic a
+    page gets. Deterministic rules only; no LLM is involved yet.
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <label for="base-url">Production (base) URL</label>
+        <input type="url" id="base-url" placeholder="https://example.com/">
+      </div>
+      <div>
+        <label for="head-url">Preview (head) URL</label>
+        <input type="url" id="head-url" placeholder="https://preview.example.com/">
+      </div>
+    </div>
+    <button id="compare-btn">Compare</button>
+
+    <div class="demo-row">
+      <label for="demo-select" style="margin: 0;">Try a demo regression:</label>
+      <select id="demo-select">
+        <option value="">Select one...</option>
+      </select>
+    </div>
+
+    <div id="status" class="status hidden"></div>
+  </div>
+
+  <iframe id="result-frame" class="hidden" sandbox="allow-scripts" title="RankGuard report"></iframe>
+
+  <div class="links">
+    <a href="/dashboard">View the eval dashboard &rarr;</a>
+  </div>
+</div>
+
+<script>
+(function () {
+  var baseInput = document.getElementById("base-url");
+  var headInput = document.getElementById("head-url");
+  var compareBtn = document.getElementById("compare-btn");
+  var demoSelect = document.getElementById("demo-select");
+  var statusEl = document.getElementById("status");
+  var frame = document.getElementById("result-frame");
+
+  var elapsedTimer = null;
+
+  function showStatus(text, isError) {
+    statusEl.textContent = text;
+    statusEl.classList.remove("hidden");
+    statusEl.classList.toggle("error", !!isError);
+  }
+
+  function hideStatus() {
+    statusEl.classList.add("hidden");
+  }
+
+  function showReport(html) {
+    frame.srcdoc = html;
+    frame.classList.remove("hidden");
+  }
+
+  function startLoading(label) {
+    var start = Date.now();
+    compareBtn.disabled = true;
+    frame.classList.add("hidden");
+    showStatus(label + " (0s)");
+    elapsedTimer = setInterval(function () {
+      var seconds = Math.round((Date.now() - start) / 1000);
+      showStatus(label + " (" + seconds + "s)");
+    }, 1000);
+  }
+
+  function stopLoading() {
+    compareBtn.disabled = false;
+    if (elapsedTimer) {
+      clearInterval(elapsedTimer);
+      elapsedTimer = null;
+    }
+  }
+
+  function loadDemoList() {
+    fetch("/api/demo")
+      .then(function (r) { return r.json(); })
+      .then(function (demos) {
+        demos.forEach(function (demo) {
+          var option = document.createElement("option");
+          option.value = demo.slug;
+          option.textContent = demo.slug + " — " + demo.description;
+          demoSelect.appendChild(option);
+        });
+      })
+      .catch(function () {
+        // demo list is a nice-to-have; silently skip if unavailable.
+      });
+  }
+
+  compareBtn.addEventListener("click", function () {
+    var baseUrl = baseInput.value.trim();
+    var headUrl = headInput.value.trim();
+    if (!baseUrl || !headUrl) {
+      showStatus("Enter both a base URL and a head URL.", true);
+      return;
+    }
+
+    startLoading("Comparing");
+    fetch("/api/diff", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ base_url: baseUrl, head_url: headUrl }),
+    })
+      .then(function (r) {
+        return r.json().then(function (data) {
+          return { ok: r.ok, data: data };
+        });
+      })
+      .then(function (result) {
+        stopLoading();
+        if (!result.ok) {
+          showStatus("Error: " + (result.data.error || "request failed"), true);
+          return;
+        }
+        hideStatus();
+        showReport(result.data.html);
+      })
+      .catch(function () {
+        stopLoading();
+        showStatus("Error: could not reach the server.", true);
+      });
+  });
+
+  demoSelect.addEventListener("change", function () {
+    var slug = demoSelect.value;
+    if (!slug) return;
+
+    startLoading("Loading demo");
+    fetch("/api/demo/" + encodeURIComponent(slug))
+      .then(function (r) {
+        return r.json().then(function (data) {
+          return { ok: r.ok, data: data };
+        });
+      })
+      .then(function (result) {
+        stopLoading();
+        if (!result.ok) {
+          showStatus("Error: " + (result.data.error || "request failed"), true);
+          return;
+        }
+        hideStatus();
+        showReport(result.data.html);
+      })
+      .catch(function () {
+        stopLoading();
+        showStatus("Error: could not reach the server.", true);
+      });
+  });
+
+  loadDemoList();
+})();
+</script>
+</body>
+</html>
