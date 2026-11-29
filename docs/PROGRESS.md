@@ -594,6 +594,41 @@ the rule registry distinguishes page/site scope cleanly.
   committed it — all 16 branches present, all 14 known rules show
   `covered`. `uv run pytest` -> 206 passed, 2 deselected; lint/format
   clean. Phase 12 is complete.
+- **T13.1** done. Placed `guard.py` at `src/rankguard/server/guard.py`
+  (a new subpackage inside the installable `rankguard` package), not a
+  top-level `server/` directory as claude.md's path literally reads —
+  `rankguard serve` (T13.2) needs this module available from an installed
+  `uv tool`, same packaging reasoning as T11.1's templates directory; a
+  top-level `server/` outside `src/` wouldn't be bundled into the wheel.
+  `check_hop(url) -> str` is the one function the crawler must call for
+  every hop (initial request and each redirect): validates scheme/port,
+  resolves *all* DNS answers for the host via `socket.getaddrinfo`
+  (checking every answer, not just the first, closes a multi-A-record
+  trick where only one of several resolved IPs is private), rejects if
+  any resolved address is loopback/private/link-local/multicast/
+  reserved/unspecified via `ipaddress`'s built-in classification
+  (confirmed it already covers 127.0.0.1, ::1, 10/8, 172.16/12,
+  192.168/16, 169.254.0.0/16 including .169.254, fc00::/7, fe80::/10 —
+  no need to hand-roll CIDR checks), and returns the resolved IP so the
+  caller can pin the actual connection to it rather than re-resolving
+  (closes the DNS-rebinding window between check and connect).
+  `RANKGUARD_ALLOW_PRIVATE=1` bypasses the IP and port checks only — never
+  the scheme check or the base/head domain-pairing check
+  (`validate_pair`, using a hand-rolled last-two-labels
+  `registrable_domain` since a real public-suffix-list lookup needs an
+  external maintained dependency this fixture-scale project doesn't
+  need). `check_response_size`/`check_page_count` are the enforcement
+  points the crawler calls against the 2MB/25-page limits; the 10s/45s
+  timeouts are plain constants here, enforced via httpx/asyncio timeouts
+  in T13.2 rather than anything guard.py itself can check standalone.
+  50 tests (Done check asked for >=25) — DNS-dependent cases monkeypatch
+  `socket.getaddrinfo`, so nothing touches the network; literal-IP cases
+  (127.0.0.1, 8.8.8.8, etc.) never hit DNS in the first place since
+  `getaddrinfo` on a literal IP is a local parse. Explicitly tested the
+  "redirect to private IP" scenario as two sequential `check_hop` calls
+  with DNS remapped in between, mirroring how a real redirect-following
+  loop would re-validate each hop. `uv run pytest` -> 256 passed, 2
+  deselected; lint/format clean.
 
 ## Questions
 

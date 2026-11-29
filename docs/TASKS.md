@@ -132,7 +132,7 @@ are human-approved; no other expected.json edits are allowed.
   *Done:* tests pass; built file committed.
 
 ## Phase 13 - (C) Playground
-- [ ] **T13.1** server/guard.py (URL + IP validation, redirect re-checks, limits)
+- [x] **T13.1** server/guard.py (URL + IP validation, redirect re-checks, limits)
   with >= 25 test cases incl. 127.0.0.1, ::1, 10/8, 172.16/12, 192.168/16,
   169.254.169.254, a hostname resolving to a private IP, redirect to private IP,
   oversized response, too many pages. *Done:* tests pass.
