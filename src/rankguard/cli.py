@@ -187,5 +187,18 @@ def diff_snapshots(
     raise typer.Exit(code=exit_code)
 
 
+@app.command()
+def serve(
+    host: str = typer.Option("127.0.0.1", "--host", help="Bind address"),
+    port: int = typer.Option(8000, "--port", help="Bind port"),
+) -> None:
+    """Run the playground web app (FastAPI + uvicorn)."""
+    import uvicorn
+
+    from rankguard.server.app import app as fastapi_app
+
+    uvicorn.run(fastapi_app, host=host, port=port)
+
+
 if __name__ == "__main__":
     app()
