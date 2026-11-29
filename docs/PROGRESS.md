@@ -41,6 +41,16 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   returns 308) with a one-off httpx script (not part of the committed tree —
   the real verification script is scripts/fixture.py's `check`, coming in T1.5).
   Killed the dev server afterward.
+- **T1.2** done. Rather than rebasing with `git rebase --onto` (the target
+  file content changed enough under T1.1 that an automatic rebase would
+  conflict on nearly every branch), reset each branch ref to the new master
+  with `git checkout -B regression/<slug> master` and reapplied the same
+  semantic edit as a single fresh commit with the original commit message.
+  Verified `git rev-list --count master..<branch>` == 1 and `git diff --stat`
+  touches only the intended file for all 8. Spot-checked `structured-data-removed`
+  (JSX conditional) and `status-code-regression` (`dynamicParams = false` +
+  filtered `generateStaticParams`) by building and serving each on :3098 —
+  widget-b correctly 404s, widget-a still 200s. Killed the dev server afterward.
 
 ## Questions
 

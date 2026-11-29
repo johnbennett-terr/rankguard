@@ -35,7 +35,7 @@ Specs for every task are in docs/PLAN.md.
   4 products, 6 posts with Article JSON-LD, docs page, hreflang pair, /old-products redirect).
   *Done:* build succeeds; with `next start`, every route in the 1a table returns 200
   (redirect route returns 308/301) - verify with a small httpx script, not by eye.
-- [ ] **T1.2** Rebase the 8 existing regression branches onto new master. Resolve
+- [x] **T1.2** Rebase the 8 existing regression branches onto new master. Resolve
   conflicts keeping each regression's intent; each branch stays one commit.
   *Done:* for each branch, `git rev-list --count master..<branch>` is 1 and
   `git diff --stat master <branch>` touches only the intended file(s).
