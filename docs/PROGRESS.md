@@ -534,6 +534,20 @@ the rule registry distinguishes page/site scope cleanly.
   checkout. Uninstalled the tool afterward. `uv run pytest` -> 190
   passed, 2 deselected; `uv run pytest -m live` (just the new test) -> 1
   passed in ~39s; lint/format clean.
+- **T11.2** done. Added `--html rankguard-report.html` to the `rankguard
+  diff` invocation, an `actions/upload-artifact@v4` step uploading it, and
+  appended a link to the run's page (`$RUN_URL`, built from
+  `github.server_url`/`github.repository`/`github.run_id`, passed through
+  `env:` alongside `GH_TOKEN` even though it isn't an `inputs.*` value —
+  consistent with T10.3's pattern) to the Markdown body before posting,
+  pointing at that run's Artifacts section. Two new tests confirm the
+  upload step's `path` is `rankguard-report.html`, the diff step's `run:`
+  actually includes `--html rankguard-report.html`, and the comment
+  step's `RUN_URL` env var references `github.run_id`. Documented the
+  whole flow (install-as-tool, env-based inputs, report formats written,
+  artifact upload, PR comment behavior) in a new README "GitHub Action"
+  section. `uv run pytest` -> 191 passed, 2 deselected; lint/format clean.
+  Phase 11 is complete.
 
 ## Questions
 

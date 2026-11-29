@@ -122,7 +122,7 @@ are human-approved; no other expected.json edits are allowed.
   *Done:* golden test, no-external-assets test, escaping test pass; open the
   report generated for `noindex-added` and confirm via a parse test that
   filters/search elements exist.
-- [ ] **T11.2** Action uploads the HTML report as an artifact and links it in the PR comment.
+- [x] **T11.2** Action uploads the HTML report as an artifact and links it in the PR comment.
   *Done:* YAML loads; README documents it.
 
 ## Phase 12 - (B) Eval dashboard
