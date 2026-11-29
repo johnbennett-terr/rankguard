@@ -1,0 +1,15 @@
+{
+  "regression": "title-removed",
+  "branch": "regression/title-removed",
+  "description": "Homepage <title> emptied, e.g. during a CMS migration.",
+  "expected_findings": [
+    {
+      "rule_id": "title_changed",
+      "page_path": "/",
+      "severity": "critical",
+      "before": "Acme Widgets",
+      "after": "",
+      "message": "Title tag removed"
+    }
+  ]
+}

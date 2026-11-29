@@ -1,0 +1,15 @@
+{
+  "regression": "structured-data-removed",
+  "branch": "regression/structured-data-removed",
+  "description": "The Product JSON-LD block was dropped from the widget-a page.",
+  "expected_findings": [
+    {
+      "rule_id": "structured_data_changed",
+      "page_path": "/products/widget-a",
+      "severity": "warning",
+      "before": "Product",
+      "after": null,
+      "message": "Product structured data removed"
+    }
+  ]
+}

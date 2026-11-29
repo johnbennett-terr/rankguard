@@ -1,0 +1,15 @@
+{
+  "regression": "status-code-regression",
+  "branch": "regression/status-code-regression",
+  "description": "The widget-b route was dropped from generateStaticParams and now 404s.",
+  "expected_findings": [
+    {
+      "rule_id": "status_code_changed",
+      "page_path": "/products/widget-b",
+      "severity": "critical",
+      "before": 200,
+      "after": 404,
+      "message": "Page status code regressed from 200 to 404"
+    }
+  ]
+}

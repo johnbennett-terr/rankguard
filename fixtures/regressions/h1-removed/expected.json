@@ -1,0 +1,15 @@
+{
+  "regression": "h1-removed",
+  "branch": "regression/h1-removed",
+  "description": "The about page's <h1> was replaced with a styled <div>.",
+  "expected_findings": [
+    {
+      "rule_id": "heading_changed",
+      "page_path": "/about",
+      "severity": "warning",
+      "before": "About Acme",
+      "after": null,
+      "message": "H1 removed"
+    }
+  ]
+}

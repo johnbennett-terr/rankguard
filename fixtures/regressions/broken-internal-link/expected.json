@@ -1,0 +1,15 @@
+{
+  "regression": "broken-internal-link",
+  "branch": "regression/broken-internal-link",
+  "description": "The footer's About link was typo'd to /abuot, which 404s.",
+  "expected_findings": [
+    {
+      "rule_id": "internal_link_broken",
+      "page_path": "/",
+      "severity": "critical",
+      "before": "/about (200)",
+      "after": "/abuot (404)",
+      "message": "Internal link target returns 404"
+    }
+  ]
+}

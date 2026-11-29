@@ -1,0 +1,15 @@
+{
+  "regression": "meta-description-removed",
+  "branch": "regression/meta-description-removed",
+  "description": "Meta description tag deleted from the widget-a product page.",
+  "expected_findings": [
+    {
+      "rule_id": "meta_description_changed",
+      "page_path": "/products/widget-a",
+      "severity": "warning",
+      "before": "A sturdy, all-purpose widget for everyday tasks.",
+      "after": null,
+      "message": "Meta description removed"
+    }
+  ]
+}

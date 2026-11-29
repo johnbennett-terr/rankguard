@@ -1,0 +1,15 @@
+{
+  "regression": "noindex-added",
+  "branch": "regression/noindex-added",
+  "description": "A leftover staging robots meta tag ships noindex on the blog listing.",
+  "expected_findings": [
+    {
+      "rule_id": "robots_meta_changed",
+      "page_path": "/blog",
+      "severity": "critical",
+      "before": null,
+      "after": "noindex, follow",
+      "message": "Page marked noindex"
+    }
+  ]
+}
