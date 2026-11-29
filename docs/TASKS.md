@@ -136,7 +136,7 @@ are human-approved; no other expected.json edits are allowed.
   with >= 25 test cases incl. 127.0.0.1, ::1, 10/8, 172.16/12, 192.168/16,
   169.254.169.254, a hostname resolving to a private IP, redirect to private IP,
   oversized response, too many pages. *Done:* tests pass.
-- [ ] **T13.2** FastAPI app + `rankguard serve`; /api/diff, /api/demo, /healthz,
+- [x] **T13.2** FastAPI app + `rankguard serve`; /api/diff, /api/demo, /healthz,
   static serving of web/. Rate limiting + concurrency cap.
   *Done:* httpx TestClient tests for each endpoint incl. 429 and guard rejections;
   secret-leak test with a dummy MISTRAL_API_KEY passes.

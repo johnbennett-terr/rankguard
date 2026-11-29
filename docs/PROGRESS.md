@@ -629,6 +629,53 @@ the rule registry distinguishes page/site scope cleanly.
   with DNS remapped in between, mirroring how a real redirect-following
   loop would re-validate each hop. `uv run pytest` -> 256 passed, 2
   deselected; lint/format clean.
+- **T13.2** done. `safe_capture.py::guarded_capture_site` is a deliberately
+  separate crawl implementation from `snapshot/capture.py`, not a shared
+  path with a "trust this input" flag — the CLI never needs SSRF
+  protection (a developer runs it against URLs they already control), so
+  keeping the guarded path fully separate means there's no toggle to
+  accidentally leave off. It calls `guard.check_hop` before every single
+  request (initial fetch, robots.txt, and every redirect hop found while
+  following one), enforces `check_response_size` per response and
+  `check_page_count` after each page is added, and tracks a wall-clock
+  deadline (`total_timeout`, default 45s from `guard.py`) checked before
+  each hop and each frontier pop — a disallowed or oversized hop is
+  skipped (continue crawling the rest of the site) rather than aborting
+  the whole job. Scope decision worth recording: this does *not* do raw
+  socket-level IP pinning (connecting to the pre-resolved IP while
+  keeping the original Host header/TLS SNI) — that needs a custom httpx
+  transport overriding `connect_tcp`, and HTTPS pinning-by-IP breaks
+  certificate hostname validation unless also relaxed, which is worse.
+  Every hop still gets a fresh, independent `check_hop` call immediately
+  before the request fires, which closes the realistic risk (a redirect
+  to a private IP, which is the attack PLAN 13 calls out by name); the
+  remaining gap is a narrow time-of-check-to-time-of-use race on DNS
+  answers between validation and connection, which no test here asks for
+  and which full pinning would be the only way to fully close. `app.py`
+  (FastAPI): `/healthz` (reports `llm: available` only as a boolean, never
+  the key itself), `/` and `/dashboard` serving the two static HTML files
+  (404 cleanly if not built yet — `web/playground/index.html` doesn't
+  exist until T13.4), `/api/demo` and `/api/demo/{slug}` reading
+  `web/demo/*.json` (empty list / 404 until T13.3 populates it — tests
+  use a monkeypatched `DEMO_DIR` so they don't depend on that ordering),
+  and `POST /api/diff` which rate-limits (5/hour/IP, in-memory deque,
+  pruned by wall-clock window) before anything else, then
+  `guard.validate_pair`, then runs both guarded crawls under a
+  `Semaphore(2)` (a queue, not a reject — PLAN says "2 concurrent jobs
+  total" which reads as a cap, not a 429). A blanket
+  `@app.exception_handler(Exception)` guarantees clean JSON even for a
+  bug nobody anticipated, on top of the two explicitly-caught failure
+  modes (`GuardError` -> 400, anything else during crawling -> 502).
+  Added `rankguard serve [--host] [--port]` (lazy-imports `uvicorn`/the
+  app so `rankguard --help` doesn't need FastAPI installed just to list
+  commands). 14 TestClient tests — the rate-limit and guard-rejection
+  tests reuse a mismatched-domain payload specifically so they fail before
+  any network attempt, keeping this suite fully offline (a real
+  successful `/api/diff` is T13.4's live test, against actual fixture
+  servers). Verified live: `rankguard serve --port 8123`, `curl
+  /healthz` -> `{"status":"ok","llm":"unavailable"}`, stopped the server
+  afterward. `uv run pytest` -> 270 passed, 2 deselected; lint/format
+  clean.
 
 ## Questions
 
