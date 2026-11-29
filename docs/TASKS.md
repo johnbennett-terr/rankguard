@@ -108,7 +108,7 @@ are human-approved; no other expected.json edits are allowed.
 - [x] **T10.1** Collapse cascading link findings + `Finding.related_paths` (PLAN 10.1).
   *Done:* unit tests for grouping and folding; live eval: broken-internal-link
   and status-code-regression each produce exactly 1 non-info finding.
-- [ ] **T10.2** `hreflang_reciprocity` site rule + approved expected.json addition.
+- [x] **T10.2** `hreflang_reciprocity` site rule + approved expected.json addition.
   *Done:* tests pass; live eval hits it on /about.
 - [ ] **T10.3** Action fix (uv tool install from action_path, inputs via env).
   *Done:* YAML loads; grep shows no `${{ inputs.` inside any `run:` block;

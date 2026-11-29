@@ -432,6 +432,26 @@ the rule registry distinguishes page/site scope cleanly.
   (markdown golden unaffected — no sample finding has related paths) and
   added a markdown-rendering test for the new collapsible `<details>` cell.
   `uv run pytest` -> 174 passed, 1 deselected; lint/format clean.
+- **T10.2** done. New site rule `hreflang_reciprocity`: for head page A,
+  find the hreflang key under which A lists *itself* (`_self_lang` —
+  real-world hreflang blocks always include a self-reference, e.g.
+  `/about`'s map has `en -> /about`, which is how the rule knows A's own
+  language code without a dedicated field on `PageSnapshot`). For every
+  other page B that A's map points to, check whether B's map has that
+  same lang key pointing back to A, on both base and head; fires a warning
+  on A if B reciprocated on base but stopped on head. Deliberately keys
+  reciprocation on A's *own* language code, not the lang key A used to
+  reach B — `/about`'s `x-default` entry also happens to resolve to
+  `/about` itself, so a naive "any alternate pointing back" check would
+  have false-negative'd on exactly this fixture (x-default still pointing
+  at `/about` after `/fr/about` drops its real `en` entry). 5 tests. Added
+  the human-approved `hreflang_reciprocity` finding
+  (`page_path: /about, severity: warning`) to
+  `hreflang-return-missing/expected.json` per PLAN 10.2 — no other
+  expected.json touched. Live check: diffing `hreflang-return-missing`
+  now reports both `hreflang_changed` on `/fr/about` and
+  `hreflang_reciprocity` on `/about`, nothing else. `uv run pytest` -> 179
+  passed, 1 deselected; lint/format clean.
 
 ## Questions
 
