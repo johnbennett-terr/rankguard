@@ -51,6 +51,26 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   (JSX conditional) and `status-code-regression` (`dynamicParams = false` +
   filtered `generateStaticParams`) by building and serving each on :3098 —
   widget-b correctly 404s, widget-a still 200s. Killed the dev server afterward.
+- **T1.3** done. Built all 8 new branches fresh off master, one commit each:
+  `robots-txt-blocks-blog` (adds `disallow: "/blog/"` to app/robots.js),
+  `redirect-made-temporary` (next.config.js `permanent: true` -> `false`),
+  `hreflang-return-missing` (drops `en` from /fr/about's `languages` map),
+  `csr-only-body` (new client component `PostBody.js`; only
+  `five-years-of-acme-widgets` renders through it, body starts empty and is
+  set in a `useEffect` — confirmed the prerendered HTML has `<p></p>` for that
+  post), `jsonld-invalid` (`shipping-and-returns-explained`'s JSON-LD string
+  sliced to drop its closing brace — confirmed `JSON.parse` fails on that
+  post's script tag and succeeds on others), `nav-drops-products` (removes
+  `/products` from both header and footer nav in layout.js),
+  `control-content-edit` (rewrote the Widget A and Widget B paragraphs of
+  `choosing-the-right-widget`, 394 -> 400 words, well inside +-10%), and
+  `control-intended-title` (Widget C -> "Widget C Mini"). Caught myself
+  naming the first control branch `control/content-edit` instead of
+  `regression/control-content-edit` — deleted and recreated before committing
+  anything else to it, since the plan's branch-naming convention
+  (`regression/<slug>`) applies to the control slugs too. All 16 branches now
+  exist; `git rev-list --count master..<branch>` == 1 and `git diff --stat`
+  touches only the intended file(s) for every one.
 
 ## Questions
 

@@ -39,7 +39,7 @@ Specs for every task are in docs/PLAN.md.
   conflicts keeping each regression's intent; each branch stays one commit.
   *Done:* for each branch, `git rev-list --count master..<branch>` is 1 and
   `git diff --stat master <branch>` touches only the intended file(s).
-- [ ] **T1.3** Create the 8 new branches from PLAN 1b (6 regressions + 2 controls).
+- [x] **T1.3** Create the 8 new branches from PLAN 1b (6 regressions + 2 controls).
   *Done:* same check as T1.2 for each.
 - [ ] **T1.4** expected.json for the 8 new branches; add `labels`, `culprit_files`,
   `must_not_flag` to the 8 existing ones (paths may have changed after T1.1 - fix them).
