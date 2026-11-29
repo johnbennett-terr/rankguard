@@ -54,7 +54,7 @@ Specs for every task are in docs/PLAN.md.
 ## Phase 2 - Snapshots (PLAN Phase 2)
 - [x] **T2.1** models.py extensions + urls.py with unit tests (>= 15 cases for to_path).
   *Done:* pytest passes.
-- [ ] **T2.2** parser.py + saved HTML test files + tests for every field.
+- [x] **T2.2** parser.py + saved HTML test files + tests for every field.
   *Done:* pytest passes; no network used in tests.
 - [ ] **T2.3** capture.py (redirect chains, discovery, robots.txt, concurrency) with
   respx-mocked tests. `--render` path only if playwright imports; otherwise warn.

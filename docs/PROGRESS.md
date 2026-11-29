@@ -114,6 +114,20 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   `"localhost:3000"` — switched to matching on `.netloc` (host:port)
   instead of `.hostname`. `uv run pytest` -> 56 passed, 1 skipped;
   `ruff check` clean on the new/changed files.
+- **T2.2** done. `snapshot/parser.py::parse_page` uses
+  `selectolax.lexbor.LexborHTMLParser` (pure, no I/O — redirects/final_url
+  are capture.py's job, Phase T2.3) to pull title, meta description,
+  canonical, robots meta, hreflang, headings/`h1s`, JSON-LD structured data
+  (invalid JSON goes to `structured_data_errors` instead of raising),
+  internal links (resolved through `urls.to_path`, external links dropped,
+  deduped), and a visible-text word count that decomposes
+  script/style/noscript nodes first so tracking-pixel JS and CSS don't
+  inflate it. 4 saved HTML fixtures under tests/data/html/ (full page,
+  missing fields, invalid JSON-LD, relative canonical + duplicate H1 +
+  robots meta) and 5 tests, all network-free. Fixed 3 ruff line-length
+  violations and one unsorted-import fixup in scripts/fixture.py caught by
+  the same lint pass. `uv run pytest` -> 61 passed, 1 skipped; `ruff check .`
+  and `ruff format --check .` both clean across the whole repo.
 
 ## Questions
 
