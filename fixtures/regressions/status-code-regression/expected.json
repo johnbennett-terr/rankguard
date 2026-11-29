@@ -2,6 +2,7 @@
   "regression": "status-code-regression",
   "branch": "regression/status-code-regression",
   "description": "The widget-b route was dropped from generateStaticParams and now 404s.",
+  "labels": [],
   "expected_findings": [
     {
       "rule_id": "status_code_changed",
@@ -11,5 +12,7 @@
       "after": 404,
       "message": "Page status code regressed from 200 to 404"
     }
-  ]
+  ],
+  "culprit_files": ["fixtures/site/app/products/[slug]/page.js"],
+  "must_not_flag": ["/products/widget-a", "/products/widget-c", "/products/widget-d", "/about"]
 }

@@ -1,0 +1,9 @@
+{
+  "regression": "control-content-edit",
+  "branch": "regression/control-content-edit",
+  "description": "Rewrites the Widget A and Widget B paragraphs of choosing-the-right-widget with different wording but the same approximate length (394 -> 400 words). Should trigger no findings; measures false positives.",
+  "labels": [],
+  "expected_findings": [],
+  "culprit_files": ["fixtures/site/lib/data.js"],
+  "must_not_flag": ["/blog/choosing-the-right-widget", "/", "/products", "/about"]
+}

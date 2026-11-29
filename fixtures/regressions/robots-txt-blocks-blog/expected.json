@@ -1,0 +1,18 @@
+{
+  "regression": "robots-txt-blocks-blog",
+  "branch": "regression/robots-txt-blocks-blog",
+  "description": "robots.txt adds a Disallow: /blog/ rule for all user agents.",
+  "labels": [],
+  "expected_findings": [
+    {
+      "rule_id": "robots_txt_blocked",
+      "page_path": "/blog/*",
+      "severity": "critical",
+      "before": "allowed",
+      "after": "disallowed",
+      "message": "robots.txt now blocks a previously indexable path"
+    }
+  ],
+  "culprit_files": ["fixtures/site/app/robots.js"],
+  "must_not_flag": ["/", "/products", "/about", "/docs/getting-started"]
+}

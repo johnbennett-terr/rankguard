@@ -1,0 +1,18 @@
+{
+  "regression": "nav-drops-products",
+  "branch": "regression/nav-drops-products",
+  "description": "The shared header and footer nav stop linking to /products, dropping its sitewide inlink count to zero.",
+  "labels": [],
+  "expected_findings": [
+    {
+      "rule_id": "internal_links_lost",
+      "page_path": "/products",
+      "severity": "warning",
+      "before": "16 inlinks",
+      "after": "0 inlinks",
+      "message": "Inlinks to this page dropped more than 80%"
+    }
+  ],
+  "culprit_files": ["fixtures/site/app/layout.js"],
+  "must_not_flag": ["/", "/blog", "/about", "/docs/getting-started"]
+}

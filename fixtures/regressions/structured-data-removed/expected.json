@@ -2,6 +2,7 @@
   "regression": "structured-data-removed",
   "branch": "regression/structured-data-removed",
   "description": "The Product JSON-LD block was dropped from the widget-a page.",
+  "labels": [],
   "expected_findings": [
     {
       "rule_id": "structured_data_changed",
@@ -11,5 +12,7 @@
       "after": null,
       "message": "Product structured data removed"
     }
-  ]
+  ],
+  "culprit_files": ["fixtures/site/app/products/[slug]/page.js"],
+  "must_not_flag": ["/products/widget-b", "/products/widget-c", "/products/widget-d", "/blog"]
 }

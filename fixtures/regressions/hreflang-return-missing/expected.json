@@ -1,0 +1,18 @@
+{
+  "regression": "hreflang-return-missing",
+  "branch": "regression/hreflang-return-missing",
+  "description": "/fr/about drops its en alternate, breaking hreflang reciprocity with /about.",
+  "labels": [],
+  "expected_findings": [
+    {
+      "rule_id": "hreflang_changed",
+      "page_path": "/fr/about",
+      "severity": "warning",
+      "before": "en, fr, x-default",
+      "after": "fr, x-default",
+      "message": "hreflang alternate removed"
+    }
+  ],
+  "culprit_files": ["fixtures/site/app/fr/about/page.js"],
+  "must_not_flag": ["/", "/products", "/blog", "/docs/getting-started"]
+}

@@ -2,6 +2,7 @@
   "regression": "h1-removed",
   "branch": "regression/h1-removed",
   "description": "The about page's <h1> was replaced with a styled <div>.",
+  "labels": [],
   "expected_findings": [
     {
       "rule_id": "heading_changed",
@@ -11,5 +12,7 @@
       "after": null,
       "message": "H1 removed"
     }
-  ]
+  ],
+  "culprit_files": ["fixtures/site/app/about/page.js"],
+  "must_not_flag": ["/", "/products", "/blog", "/fr/about"]
 }

@@ -1,0 +1,26 @@
+{
+  "regression": "csr-only-body",
+  "branch": "regression/csr-only-body",
+  "description": "The five-years-of-acme-widgets post body is rendered only client-side after mount, so it is empty in the server-rendered HTML.",
+  "labels": [],
+  "expected_findings": [
+    {
+      "rule_id": "content_loss",
+      "page_path": "/blog/five-years-of-acme-widgets",
+      "severity": "critical",
+      "before": "342 words",
+      "after": "0 words",
+      "message": "Raw word count dropped more than 70%"
+    }
+  ],
+  "culprit_files": [
+    "fixtures/site/app/blog/[slug]/PostBody.js",
+    "fixtures/site/app/blog/[slug]/page.js"
+  ],
+  "must_not_flag": [
+    "/blog/hello-world",
+    "/blog/choosing-the-right-widget",
+    "/blog/widget-maintenance-schedule",
+    "/blog"
+  ]
+}

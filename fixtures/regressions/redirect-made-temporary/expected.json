@@ -1,0 +1,18 @@
+{
+  "regression": "redirect-made-temporary",
+  "branch": "regression/redirect-made-temporary",
+  "description": "/old-products changes from a permanent (308) to a temporary (307) redirect.",
+  "labels": [],
+  "expected_findings": [
+    {
+      "rule_id": "redirect_changed",
+      "page_path": "/old-products",
+      "severity": "warning",
+      "before": "308 (permanent) -> /products",
+      "after": "307 (temporary) -> /products",
+      "message": "Redirect type changed from permanent to temporary"
+    }
+  ],
+  "culprit_files": ["fixtures/site/next.config.js"],
+  "must_not_flag": ["/", "/products", "/blog", "/about"]
+}

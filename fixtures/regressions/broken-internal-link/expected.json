@@ -2,6 +2,7 @@
   "regression": "broken-internal-link",
   "branch": "regression/broken-internal-link",
   "description": "The footer's About link was typo'd to /abuot, which 404s.",
+  "labels": [],
   "expected_findings": [
     {
       "rule_id": "internal_link_broken",
@@ -11,5 +12,7 @@
       "after": "/abuot (404)",
       "message": "Internal link target returns 404"
     }
-  ]
+  ],
+  "culprit_files": ["fixtures/site/app/layout.js"],
+  "must_not_flag": []
 }

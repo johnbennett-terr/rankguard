@@ -1,0 +1,23 @@
+{
+  "regression": "jsonld-invalid",
+  "branch": "regression/jsonld-invalid",
+  "description": "The shipping-and-returns-explained post's Article JSON-LD becomes invalid JSON (truncated).",
+  "labels": [],
+  "expected_findings": [
+    {
+      "rule_id": "structured_data_changed",
+      "page_path": "/blog/shipping-and-returns-explained",
+      "severity": "warning",
+      "before": "Article",
+      "after": "invalid JSON",
+      "message": "Structured data block is not valid JSON"
+    }
+  ],
+  "culprit_files": ["fixtures/site/app/blog/[slug]/page.js"],
+  "must_not_flag": [
+    "/blog/hello-world",
+    "/blog/choosing-the-right-widget",
+    "/blog/five-years-of-acme-widgets",
+    "/blog"
+  ]
+}

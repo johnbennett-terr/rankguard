@@ -2,6 +2,7 @@
   "regression": "noindex-added",
   "branch": "regression/noindex-added",
   "description": "A leftover staging robots meta tag ships noindex on the blog listing.",
+  "labels": [],
   "expected_findings": [
     {
       "rule_id": "robots_meta_changed",
@@ -11,5 +12,7 @@
       "after": "noindex, follow",
       "message": "Page marked noindex"
     }
-  ]
+  ],
+  "culprit_files": ["fixtures/site/app/blog/page.js"],
+  "must_not_flag": ["/", "/products", "/about", "/blog/hello-world"]
 }

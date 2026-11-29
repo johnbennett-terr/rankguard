@@ -1,0 +1,18 @@
+{
+  "regression": "control-intended-title",
+  "branch": "regression/control-intended-title",
+  "description": "Renames Widget C to 'Widget C Mini', labeled seo-change-intended so the title change is downgraded to info severity instead of being treated as a regression.",
+  "labels": ["seo-change-intended"],
+  "expected_findings": [
+    {
+      "rule_id": "title_changed",
+      "page_path": "/products/widget-c",
+      "severity": "info",
+      "before": "Widget C",
+      "after": "Widget C Mini",
+      "message": "Title text changed"
+    }
+  ],
+  "culprit_files": ["fixtures/site/lib/data.js"],
+  "must_not_flag": ["/products/widget-a", "/products/widget-b", "/products/widget-d", "/about"]
+}

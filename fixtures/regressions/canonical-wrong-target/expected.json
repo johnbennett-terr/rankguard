@@ -2,14 +2,17 @@
   "regression": "canonical-wrong-target",
   "branch": "regression/canonical-wrong-target",
   "description": "widget-b's canonical tag incorrectly points at widget-a.",
+  "labels": [],
   "expected_findings": [
     {
       "rule_id": "canonical_changed",
       "page_path": "/products/widget-b",
       "severity": "critical",
-      "before": "https://example.com/products/widget-b",
-      "after": "https://example.com/products/widget-a",
+      "before": "https://fixture.rankguard.dev/products/widget-b",
+      "after": "https://fixture.rankguard.dev/products/widget-a",
       "message": "Canonical points to a different page"
     }
-  ]
+  ],
+  "culprit_files": ["fixtures/site/app/products/[slug]/page.js"],
+  "must_not_flag": ["/products/widget-a", "/products/widget-c", "/products", "/about"]
 }

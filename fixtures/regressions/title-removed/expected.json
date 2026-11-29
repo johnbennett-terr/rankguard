@@ -2,6 +2,7 @@
   "regression": "title-removed",
   "branch": "regression/title-removed",
   "description": "Homepage <title> emptied, e.g. during a CMS migration.",
+  "labels": [],
   "expected_findings": [
     {
       "rule_id": "title_changed",
@@ -11,5 +12,7 @@
       "after": "",
       "message": "Title tag removed"
     }
-  ]
+  ],
+  "culprit_files": ["fixtures/site/app/page.js"],
+  "must_not_flag": ["/products", "/blog", "/about", "/docs/getting-started"]
 }

@@ -2,6 +2,7 @@
   "regression": "meta-description-removed",
   "branch": "regression/meta-description-removed",
   "description": "Meta description tag deleted from the widget-a product page.",
+  "labels": [],
   "expected_findings": [
     {
       "rule_id": "meta_description_changed",
@@ -11,5 +12,7 @@
       "after": null,
       "message": "Meta description removed"
     }
-  ]
+  ],
+  "culprit_files": ["fixtures/site/app/products/[slug]/page.js"],
+  "must_not_flag": ["/products/widget-b", "/products/widget-c", "/blog", "/about"]
 }
