@@ -98,10 +98,13 @@ serves both, then calls this action).
 | `uv run python scripts/fixture.py up <variant>` | Serve baseline (:3000) + a regression/control variant (:3001) |
 | `uv run python scripts/fixture.py down` | Stop them |
 | `uv run python scripts/fixture.py check` | Build every known variant, report failures |
-| `uv run python scripts/eval.py` | Benchmark every rule against all 16 fixture branches, write `docs/eval-results.md` |
-| `uv run rankguard diff --base URL --head URL` | Live diff |
+| `uv run python scripts/eval.py` | Benchmark every rule against all 16 fixture branches, write `docs/eval-results.md` + append to `docs/eval-history.jsonl` |
+| `uv run python scripts/build_dashboard.py` | Render `web/dashboard/index.html` from `docs/eval-history.jsonl` |
+| `uv run python scripts/build_demo.py` | Rebuild `web/demo/*.json` (precomputed per-branch findings+html) |
+| `uv run rankguard diff --base URL --head URL [--html out.html]` | Live diff |
 | `uv run rankguard diff-snapshots base.json head.json` | Offline diff |
 | `uv run rankguard snapshot URL -o out.json` | Capture one `SiteSnapshot` |
+| `uv run rankguard serve [--host] [--port]` | Run the playground web app |
 
 ## The fixture site and eval
 

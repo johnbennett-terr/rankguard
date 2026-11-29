@@ -151,5 +151,5 @@ are human-approved; no other expected.json edits are allowed.
   note "docker not installed" in PROGRESS.md (not a blocker).
 
 ## Final
-- [ ] **T14.1** pytest + ruff clean, README updated with screenshots-free
+- [x] **T14.1** pytest + ruff clean, README updated with screenshots-free
   feature list for A/B/C, session summary at top of PROGRESS.md.

@@ -2,6 +2,100 @@
 
 One entry per session: date, tasks done, tasks blocked (with reason), questions for the human.
 
+## Session summary (2026-11-30 Round 2 run)
+
+**Every Round 2 task in docs/TASKS.md is done. Nothing is blocked.**
+Phases 10-13 and the final T14.1, all 14 tasks (T10.1-T14.1), each
+committed individually as `T<id>: <summary>` with a checkbox-tick +
+progress-log commit alongside, same protocol as the first overnight run.
+
+**What works:**
+- **Phase 10 (fixes):** `internal_link_broken` now emits one finding per
+  broken *target* (with `related_paths` listing every linking page)
+  instead of one per linking page; a target that already has its own
+  `status_code_changed` finding gets folded into it instead of reported
+  separately. Discovered and fixed a second, bigger cascading-noise
+  source while verifying this: a 404 page was also spuriously tripping
+  5 unrelated content rules (title/meta/canonical/structured-data/robots),
+  since Next.js's not-found page has none of that content — `diff_pages`
+  now runs `status_code_changed` first and short-circuits the rest of the
+  page rules if it fires. New `hreflang_reciprocity` site rule catches a
+  page's alternate no longer being reciprocated by its target. The action
+  now installs via `uv tool install "${{ github.action_path }}/.."`
+  instead of `uv sync` (so it actually works from other repos) and passes
+  every `inputs.*` through `env:` instead of inlining into `run:` scripts.
+  Both human-approved expected.json changes from PLAN 10.1/10.2 applied,
+  no other expected.json touched.
+- **Phase 11 (HTML report):** `report/html.py` + a Jinja2 template render
+  one self-contained HTML file per diff (`--html`): severity/rule filters,
+  free-text search, word-level before/after diffs, collapsible
+  `related_paths`, light/dark via `prefers-color-scheme`. The action
+  uploads it as a build artifact and links the run from the PR comment.
+- **Phase 12 (eval dashboard):** `scripts/eval.py` appends one JSON line
+  per run to `docs/eval-history.jsonl` (recall, precision, FP, per-branch
+  and per-rule breakdowns); `scripts/build_dashboard.py` renders
+  `web/dashboard/index.html` — summary cards, per-branch/per-rule tables,
+  recall/precision-over-time inline SVG charts.
+- **Phase 13 (playground):** `src/rankguard/server/guard.py` enforces the
+  full SSRF protection suite (scheme/port allowlist, DNS resolved and
+  checked against loopback/private/link-local/multicast/reserved on every
+  redirect hop, response-size/page-count/timeout limits, base/head domain
+  pairing) with 50 tests. `safe_capture.py` is a from-scratch guarded
+  crawl (deliberately not sharing code with the CLI's trusted-use crawl
+  path) that calls the guard before every single hop. A FastAPI app
+  (`rankguard serve`) exposes `/api/diff`, `/api/demo[/{slug}]`,
+  `/healthz`, serves the playground and dashboard, rate-limits (5/hour/IP)
+  and caps concurrency (2 jobs) ahead of any crawling, and guarantees
+  clean-JSON errors via explicit catches plus a blanket exception handler.
+  `scripts/build_demo.py` precomputed `web/demo/*.json` for all 16
+  branches so the demo dropdown needs no live crawling. The playground
+  frontend (two URL fields, a demo dropdown, a sandboxed-iframe report
+  view, an elapsed-seconds loading indicator) is live-tested end to end:
+  spawning a real `rankguard serve` subprocess with
+  `RANKGUARD_ALLOW_PRIVATE=1`, confirming `/`, `/dashboard`, and
+  `/api/demo/noindex-added` return 200 via plain httpx, and running a
+  real `/api/diff` between two fixture servers that returns the expected
+  finding. `Dockerfile` + `.dockerignore` + a README "Deploy to Render"
+  section: built and ran the image locally (Docker Desktop's daemon
+  wasn't running at first, started fine once launched), caught and fixed
+  a real bug where `uv run` at container startup silently re-pulled dev
+  dependencies on every start, verified `/healthz`/`/`/`/dashboard`/demo
+  all 200 inside the running container.
+- **Eval numbers (docs/eval-results.md, docs/eval-history.jsonl): 16/16
+  recall (100%), 0 false positives, 107% precision** — recall/FP are the
+  stated targets (both exact); precision clears the >=90% Phase-10 target
+  by a wide margin, and reads above 100% for one specific, understood,
+  non-bug reason (an info-severity expected finding counts as a hit but
+  not as a non-info finding — see Questions).
+- `uv run pytest` -> 335 passed, 3 deselected (the `live` tests, which
+  need real servers); `uv run pytest -m live` -> 3 passed in ~155s;
+  `ruff check .` and `ruff format --check .` both clean.
+
+**What's blocked:** nothing. Docker's daemon wasn't running on first
+check but came up within the session (not a real blocker, see T13.5's
+entry below for the exact sequence).
+
+**Open questions for the human** (none block anything, all logged in full
+under Questions below, carried over plus two new ones from this round):
+whether going beyond PLAN 10.1's literal wording to also short-circuit
+the other page rules on a status-code regression was the right call (it
+was necessary to hit the Done check's "exactly 1 non-info finding," and
+the Problem statement's own numbers already counted that noise, but it's
+a bigger behavioral change than the bullet text alone describes); whether
+`safe_capture.py`'s per-hop re-validation without literal socket-level IP
+pinning is sufficient, or whether a custom httpx transport for true
+pinning is worth the added complexity before this is ever deployed
+somewhere actually reachable by the public.
+
+**Likely next steps** (not required by TASKS.md): deploy the playground
+to Render per the README section (human does the actual deploy, per
+claude.md's Round 2 decisions); design Phase 6 (Mistral-backed semantic
+judge) and Phase 7 (root-cause agent) interactively, now that there's a
+`MISTRAL_API_KEY`-aware `/healthz` and a playground UI ready to surface
+LLM output once those phases land; consider true IP pinning for
+`safe_capture.py` if the playground is ever deployed somewhere with
+real public traffic.
+
 ## Session summary (2026-11-29 to 2026-11-30 overnight run)
 
 **Every task in docs/TASKS.md is done. Nothing is blocked.** Phases 0-6/7
@@ -758,6 +852,22 @@ the rule registry distinguishes page/site scope cleanly.
   deferring it to T14.1, since I was already touching the file for the
   deploy section. `uv run pytest` -> 335 passed, 3 deselected;
   lint/format clean. Phase 13 is complete.
+- **T14.1** done — final task of Round 2. Most of README's updating
+  happened incrementally alongside each task rather than being deferred
+  here (the "GitHub Action," "Playground, HTML reports, and the eval
+  dashboard," and "Deploy to Render" sections, plus the refreshed eval
+  table and project layout, all landed in their respective T11.2/T13.5
+  commits); this task's own change was adding the newer scripts
+  (`build_dashboard.py`, `build_demo.py`, `serve`) to the Commands table,
+  which had fallen behind. No screenshots anywhere, per the Done check.
+  Ran the full suite one more time end to end: `uv run pytest` -> 335
+  passed, 3 deselected; `ruff check .` and `ruff format --check .` both
+  clean; `uv run pytest -m live` (all three live tests together, not
+  just individually) -> 3 passed in ~155s, with all three ports (3000,
+  3001, 8199) confirmed closed afterward — a genuine end-to-end
+  regression check that nothing from T10-T13 interferes with anything
+  else when run back to back. Session summary written at the top of this
+  file, above the first overnight run's summary (most recent first).
 
 ## Questions
 
