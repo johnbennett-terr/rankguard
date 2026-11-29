@@ -39,10 +39,12 @@ export default function ProductPage({ params }) {
       <h1>{product.name}</h1>
       <p>{product.description}</p>
       <p>${product.price}</p>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productLd) }}
-      />
+      {params.slug !== "widget-a" && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(productLd) }}
+        />
+      )}
     </main>
   );
 }
