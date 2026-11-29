@@ -82,7 +82,7 @@ Specs for every task are in docs/PLAN.md.
 - [x] **T5.1** fixtures/traffic.csv + impact.py + `--traffic` flag + tests.
 
 ## Phase 6/7 - Stubs only
-- [ ] **T6.1** Stub interfaces for llm/judge.py and agent/root_cause.py per PLAN, with
+- [x] **T6.1** Stub interfaces for llm/judge.py and agent/root_cause.py per PLAN, with
   one test each. Do NOT call any LLM API.
 
 ## Phase 8 - Eval (PLAN Phase 8)

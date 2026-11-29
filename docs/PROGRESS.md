@@ -292,6 +292,15 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   eval (which won't pass it) keeps the severities expected.json already
   commits to. `uv run pytest` -> 166 passed, 1 skipped; lint/format clean.
   Phase 5 is complete.
+- **T6.1** done. `llm/judge.py::judge(finding, before_page, after_page) ->
+  Finding | None` now returns `finding` unchanged (was raising
+  `NotImplementedError`) and `agent/root_cause.py::explain(finding,
+  repo_path, diff_text) -> RootCause` returns an empty `RootCause`
+  (`suspected_files=[]`, `explanation=""`, `patch=None`) — matching PLAN's
+  signatures exactly instead of the scaffold's placeholder ones. Neither
+  imports `mistralai`, reads `.env`, or touches the filesystem/network; one
+  test each confirms the pass-through / empty-object behavior. `uv run
+  pytest` -> 168 passed, 1 skipped; lint/format clean.
 
 ## Questions
 
