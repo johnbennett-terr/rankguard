@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { posts } from "../../../lib/data";
+import { SITE_URL } from "../../../lib/site";
 
 export function generateStaticParams() {
   return Object.keys(posts).map((slug) => ({ slug }));
@@ -12,7 +13,7 @@ export function generateMetadata({ params }) {
     title: post.title,
     description: post.excerpt,
     alternates: {
-      canonical: `https://example.com/blog/${post.slug}`,
+      canonical: `${SITE_URL}/blog/${post.slug}`,
     },
   };
 }
@@ -23,9 +24,13 @@ export default function BlogPostPage({ params }) {
 
   const articleLd = {
     "@context": "https://schema.org",
-    "@type": "BlogPosting",
+    "@type": "Article",
     headline: post.title,
     datePublished: post.datePublished,
+    author: {
+      "@type": "Person",
+      name: post.author,
+    },
   };
 
   return (

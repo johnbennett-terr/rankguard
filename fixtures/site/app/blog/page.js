@@ -1,10 +1,11 @@
 import { posts } from "../../lib/data";
+import { SITE_URL } from "../../lib/site";
 
 export const metadata = {
   title: "Blog",
   description: "News and updates from Acme Widgets.",
   alternates: {
-    canonical: "https://example.com/blog",
+    canonical: `${SITE_URL}/blog`,
   },
 };
 

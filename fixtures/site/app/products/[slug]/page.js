@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { products } from "../../../lib/data";
+import { SITE_URL } from "../../../lib/site";
 
 export function generateStaticParams() {
   return Object.keys(products).map((slug) => ({ slug }));
@@ -12,7 +13,7 @@ export function generateMetadata({ params }) {
     title: product.name,
     description: product.description,
     alternates: {
-      canonical: `https://example.com/products/${product.slug}`,
+      canonical: `${SITE_URL}/products/${product.slug}`,
     },
   };
 }

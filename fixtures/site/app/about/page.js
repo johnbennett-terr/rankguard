@@ -1,10 +1,14 @@
+import { SITE_URL } from "../../lib/site";
+
 export const metadata = {
   title: "About",
   description: "Learn about Acme Widgets and our mission.",
   alternates: {
-    canonical: "https://example.com/about",
+    canonical: `${SITE_URL}/about`,
     languages: {
-      fr: "https://example.com/fr/about",
+      en: `${SITE_URL}/about`,
+      fr: `${SITE_URL}/fr/about`,
+      "x-default": `${SITE_URL}/about`,
     },
   },
 };
