@@ -16,9 +16,13 @@ how far master has moved on.
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+import eval as eval_script  # scripts/eval.py, sibling module  # noqa: E402
 
 REPO_ROOT = Path(__file__).parent.parent
 REGRESSIONS_DIR = REPO_ROOT / "fixtures" / "regressions"
@@ -93,6 +97,21 @@ def test_culprit_files_match_branch_commit(regression_dir: Path):
     assert sorted(expected["culprit_files"]) == actual
 
 
-@pytest.mark.skip(reason="Phase 8: requires live before/after snapshots")
-def test_diff_matches_expected_findings():
-    raise NotImplementedError
+@pytest.mark.live
+def test_eval_recall_and_false_positives():
+    """Full live eval: builds every variant, serves base+each head in turn,
+    diffs, and checks the project's actual target (PLAN Phase 8): 100%
+    recall on the 14 non-control branches, 0 false positives. Needs
+    `npm`/`npx` on PATH and network access for the first `npm ci`; excluded
+    from plain `pytest` runs via the `live` marker.
+    """
+    results = eval_script.run_eval()
+    summary = results["summary"]
+
+    missed = [(r["regression"], r["missed"]) for r in results["branches"] if r["missed"]]
+    assert summary["recall"] == 1.0, f"missed findings: {missed}"
+
+    false_positives = [
+        (r["regression"], r["false_positives"]) for r in results["branches"] if r["false_positives"]
+    ]
+    assert summary["total_false_positives"] == 0, f"false positives: {false_positives}"

@@ -1,0 +1,17 @@
+/
+/products
+/products/widget-a
+/products/widget-b
+/products/widget-c
+/products/widget-d
+/blog
+/blog/hello-world
+/blog/choosing-the-right-widget
+/blog/widget-maintenance-schedule
+/blog/shipping-and-returns-explained
+/blog/customer-spotlight-cabinetry-shop
+/blog/five-years-of-acme-widgets
+/about
+/fr/about
+/docs/getting-started
+/old-products

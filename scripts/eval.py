@@ -1,0 +1,215 @@
+"""Phase 8 eval harness: benchmarks rankguard's rules against every fixture
+regression branch's expected.json ground truth.
+
+Run with `uv run python scripts/eval.py`. Builds every variant (via
+scripts/fixture.py), serves the baseline once, then for each
+regression/control branch: serves it, snapshots both sides, runs
+diff_site(), matches findings against expected_findings (rule_id +
+page_path glob + severity), and tallies false positives from
+must_not_flag paths and the control-content-edit branch. Writes
+docs/eval-results.md and .work/eval.json.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import fnmatch
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+REPO_ROOT = ROOT.parent
+sys.path.insert(0, str(ROOT))
+
+import fixture as fixture_lib  # scripts/fixture.py, sibling module  # noqa: E402
+
+from rankguard.diff import diff_site  # noqa: E402
+from rankguard.models import Finding  # noqa: E402
+from rankguard.snapshot.capture import capture_site  # noqa: E402
+
+REGRESSIONS_DIR = REPO_ROOT / "fixtures" / "regressions"
+FIXTURE_PATHS = REPO_ROOT / "fixtures" / "paths.txt"
+RESULTS_MD = REPO_ROOT / "docs" / "eval-results.md"
+RESULTS_JSON = REPO_ROOT / ".work" / "eval.json"
+
+BASE_PORT = 3000
+HEAD_PORT = 3001
+SERVER_TIMEOUT = 60.0
+
+
+def _load_expected(slug: str) -> dict:
+    return json.loads((REGRESSIONS_DIR / slug / "expected.json").read_text(encoding="utf-8"))
+
+
+def _finding_matches(finding: Finding, expected: dict) -> bool:
+    return (
+        finding.rule_id == expected["rule_id"]
+        and finding.severity == expected["severity"]
+        and fnmatch.fnmatch(finding.page_path, expected["page_path"])
+    )
+
+
+def _match_branch(findings: list[Finding], expected: dict) -> dict:
+    hits = []
+    missed = []
+    for exp in expected["expected_findings"]:
+        match = next((f for f in findings if _finding_matches(f, exp)), None)
+        if match is not None:
+            hits.append(exp)
+        else:
+            missed.append(exp)
+
+    false_positives = [
+        f
+        for f in findings
+        if any(fnmatch.fnmatch(f.page_path, pattern) for pattern in expected["must_not_flag"])
+    ]
+    if expected["regression"] == "control-content-edit":
+        false_positives += [f for f in findings if f.severity != "info"]
+
+    non_info_count = sum(1 for f in findings if f.severity != "info")
+
+    return {
+        "regression": expected["regression"],
+        "expected_total": len(expected["expected_findings"]),
+        "hit": len(hits),
+        "missed": [f"{m['rule_id']} {m['page_path']} {m['severity']}" for m in missed],
+        "false_positives": [f"{f.rule_id} {f.page_path} {f.severity}" for f in false_positives],
+        "non_info_findings": non_info_count,
+        "all_findings": len(findings),
+    }
+
+
+def _write_extra_paths_file(paths: set[str]) -> Path:
+    paths_file = REPO_ROOT / ".work" / "eval_paths.txt"
+    paths_file.parent.mkdir(parents=True, exist_ok=True)
+    paths_file.write_text("\n".join(sorted(paths)), encoding="utf-8")
+    return paths_file
+
+
+def run_eval() -> dict:
+    slugs = fixture_lib.known_variant_slugs()
+
+    print("preparing master baseline...")
+    if not fixture_lib.prepare("master"):
+        raise SystemExit("failed to build master baseline")
+
+    print("preparing every regression/control variant...")
+    failed = [slug for slug in slugs if not fixture_lib.prepare(slug)]
+    if failed:
+        raise SystemExit(f"failed to build variants: {failed}")
+
+    base_proc = fixture_lib.start_server("master", BASE_PORT)
+    try:
+        if not fixture_lib.wait_for_http_200(f"http://localhost:{BASE_PORT}/", SERVER_TIMEOUT):
+            raise SystemExit("baseline server never came up")
+
+        # fixtures/paths.txt lists every known fixture route, including
+        # /old-products — a redirect that's intentionally not linked from
+        # any page or listed in the sitemap, so the crawl+sitemap union
+        # alone would never discover it on either side.
+        base_url = f"http://localhost:{BASE_PORT}"
+        base_site = asyncio.run(capture_site(base_url, paths_file=FIXTURE_PATHS))
+        extra_paths_file = _write_extra_paths_file(set(base_site.pages))
+
+        branch_results = []
+        for slug in slugs:
+            print(f"evaluating {slug}...")
+            expected = _load_expected(slug)
+            head_proc = fixture_lib.start_server(slug, HEAD_PORT)
+            try:
+                head_url = f"http://localhost:{HEAD_PORT}"
+                if not fixture_lib.wait_for_http_200(f"{head_url}/", SERVER_TIMEOUT):
+                    raise SystemExit(f"{slug} server never came up")
+                head_site = asyncio.run(capture_site(head_url, paths_file=extra_paths_file))
+                findings = diff_site(base_site, head_site, set(expected.get("labels", [])))
+            finally:
+                fixture_lib.kill_pid(head_proc.pid)
+
+            branch_results.append(_match_branch(findings, expected))
+    finally:
+        fixture_lib.kill_pid(base_proc.pid)
+
+    total_expected = sum(r["expected_total"] for r in branch_results)
+    total_hit = sum(r["hit"] for r in branch_results)
+    total_non_info = sum(r["non_info_findings"] for r in branch_results)
+    total_false_positives = sum(len(r["false_positives"]) for r in branch_results)
+    recall = total_hit / total_expected if total_expected else 1.0
+    precision = total_hit / total_non_info if total_non_info else 1.0
+
+    return {
+        "branches": branch_results,
+        "summary": {
+            "total_expected": total_expected,
+            "total_hit": total_hit,
+            "total_non_info_findings": total_non_info,
+            "recall": recall,
+            "precision": precision,
+            "total_false_positives": total_false_positives,
+        },
+    }
+
+
+def render_markdown(results: dict, generated_at: str) -> str:
+    lines = [
+        "# RankGuard eval results",
+        "",
+        f"Generated: {generated_at}",
+        "",
+        "| Branch | Expected | Hit | Missed | False positives |",
+        "|---|---|---|---|---|",
+    ]
+    for r in results["branches"]:
+        lines.append(
+            f"| {r['regression']} | {r['expected_total']} | {r['hit']} "
+            f"| {len(r['missed'])} | {len(r['false_positives'])} |"
+        )
+
+    s = results["summary"]
+    lines += [
+        "",
+        "## Totals",
+        "",
+        f"- Recall: {s['total_hit']}/{s['total_expected']} ({s['recall']:.0%})",
+        f"- Precision: {s['precision']:.0%}",
+        f"- False positives: {s['total_false_positives']}",
+    ]
+
+    missed_branches = [r for r in results["branches"] if r["missed"]]
+    if missed_branches:
+        lines += ["", "## Missed findings", ""]
+        for r in missed_branches:
+            for m in r["missed"]:
+                lines.append(f"- `{r['regression']}`: {m}")
+
+    fp_branches = [r for r in results["branches"] if r["false_positives"]]
+    if fp_branches:
+        lines += ["", "## False positives", ""]
+        for r in fp_branches:
+            for fp in r["false_positives"]:
+                lines.append(f"- `{r['regression']}`: {fp}")
+
+    return "\n".join(lines) + "\n"
+
+
+def main() -> int:
+    from datetime import UTC, datetime
+
+    results = run_eval()
+    generated_at = datetime.now(UTC).isoformat()
+
+    RESULTS_JSON.parent.mkdir(parents=True, exist_ok=True)
+    RESULTS_JSON.write_text(json.dumps(results, indent=2), encoding="utf-8")
+
+    RESULTS_MD.write_text(render_markdown(results, generated_at), encoding="utf-8")
+
+    s = results["summary"]
+    print(f"\nRecall: {s['total_hit']}/{s['total_expected']} ({s['recall']:.0%})")
+    print(f"Precision: {s['precision']:.0%}")
+    print(f"False positives: {s['total_false_positives']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
