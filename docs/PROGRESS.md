@@ -676,6 +676,28 @@ the rule registry distinguishes page/site scope cleanly.
   /healthz` -> `{"status":"ok","llm":"unavailable"}`, stopped the server
   afterward. `uv run pytest` -> 270 passed, 2 deselected; lint/format
   clean.
+- **T13.3** done. `scripts/build_demo.py` reuses the exact same
+  prepare/serve/capture pattern as `scripts/eval.py` (same sibling-module
+  import of `fixture.py`, same `fixtures/paths.txt` trick for routes the
+  crawl wouldn't discover on its own) but writes
+  `web/demo/<slug>.json` — `{slug, description, findings, html}` — using
+  `render_html` for the HTML field, instead of matching against
+  expected.json. Ran it for real: 16 files written, baseline+variant
+  servers both confirmed stopped afterward. Tests are schema-level (every
+  file loads, has the right shape, severities are valid) plus two
+  cross-checks: every `expected_findings` rule_id for a branch shows up
+  in that branch's demo findings (loose — exact glob/severity matching is
+  already `scripts/eval.py`'s job), and a skip-if-absent comparison
+  against `.work/eval.json`'s `non_info_findings` count per branch (that
+  file is gitignored, so this check is a local sanity cross-reference,
+  not something CI can rely on existing) — confirmed matching for all 16
+  since no rule logic changed between the last eval run and this one.
+  Manually hit the real `/api/demo` and `/api/demo/noindex-added`
+  endpoints through a `TestClient` against the actual committed files
+  (not a monkeypatched temp dir) to confirm the T13.2 endpoints and this
+  task's output actually interoperate: 16 demos listed, `noindex-added`
+  returns its description and 1 finding. `uv run pytest` -> 335 passed, 2
+  deselected; lint/format clean.
 
 ## Questions
 

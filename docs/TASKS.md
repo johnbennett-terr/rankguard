@@ -140,7 +140,7 @@ are human-approved; no other expected.json edits are allowed.
   static serving of web/. Rate limiting + concurrency cap.
   *Done:* httpx TestClient tests for each endpoint incl. 429 and guard rejections;
   secret-leak test with a dummy MISTRAL_API_KEY passes.
-- [ ] **T13.3** scripts/build_demo.py + committed web/demo/*.json for all 16 branches.
+- [x] **T13.3** scripts/build_demo.py + committed web/demo/*.json for all 16 branches.
   *Done:* 16 files; each loads and its findings match that branch's eval result.
 - [ ] **T13.4** web/playground/index.html frontend.
   *Done:* with `RANKGUARD_ALLOW_PRIVATE=1 rankguard serve`, a scripted check
