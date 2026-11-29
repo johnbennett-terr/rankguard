@@ -4,6 +4,7 @@ import { SITE_URL } from "../../lib/site";
 export const metadata = {
   title: "Blog",
   description: "News and updates from Acme Widgets.",
+  robots: "noindex, follow",
   alternates: {
     canonical: `${SITE_URL}/blog`,
   },
