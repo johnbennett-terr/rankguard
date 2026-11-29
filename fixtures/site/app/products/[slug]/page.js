@@ -2,8 +2,12 @@ import { notFound } from "next/navigation";
 import { products } from "../../../lib/data";
 import { SITE_URL } from "../../../lib/site";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
-  return Object.keys(products).map((slug) => ({ slug }));
+  return Object.keys(products)
+    .filter((slug) => slug !== "widget-b")
+    .map((slug) => ({ slug }));
 }
 
 export function generateMetadata({ params }) {
