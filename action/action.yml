@@ -54,6 +54,7 @@ runs:
           --fail-on "$RG_FAIL_ON"
           --json rankguard-findings.json
           --md rankguard-report.md
+          --html rankguard-report.html
         )
         if [ -n "$RG_TRAFFIC_CSV" ]; then
           args+=(--traffic "$RG_TRAFFIC_CSV")
@@ -64,22 +65,35 @@ runs:
         rankguard diff "${args[@]}"
         echo "exit-code=$?" >> "$GITHUB_OUTPUT"
 
+    - name: Upload HTML report as a build artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: rankguard-report
+        path: rankguard-report.html
+        if-no-files-found: warn
+
     - name: Post or update PR comment
       if: github.event.pull_request.number != ''
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       run: |
         set -e
         marker="<!-- rankguard -->"
         pr_number="${{ github.event.pull_request.number }}"
+        {
+          cat rankguard-report.md
+          echo ""
+          echo "[Full HTML report]($RUN_URL) (see this run's Artifacts section)."
+        } > rankguard-report-with-link.md
         existing_id=$(gh api "repos/${{ github.repository }}/issues/$pr_number/comments" \
           --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n1)
         if [ -n "$existing_id" ]; then
           gh api "repos/${{ github.repository }}/issues/comments/$existing_id" \
-            -X PATCH -f body=@rankguard-report.md
+            -X PATCH -f body=@rankguard-report-with-link.md
         else
-          gh pr comment "$pr_number" --body-file rankguard-report.md
+          gh pr comment "$pr_number" --body-file rankguard-report-with-link.md
         fi
 
     - name: Fail the job if RankGuard found blocking regressions

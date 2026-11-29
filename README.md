@@ -54,13 +54,38 @@ uv run rankguard diff-snapshots base.json head.json --json out.json --md out.md
 3. **Impact** (`--traffic`, optional): reweights findings by a
    `path,clicks,impressions` CSV — critical findings on near-zero-traffic
    pages become warnings, warnings on high-traffic pages become critical.
-4. **Report**: a Rich table in the terminal, plus optional JSON and
-   Markdown output (the Markdown is what the GitHub Action posts as a PR
-   comment).
+4. **Report**: a Rich table in the terminal, plus optional JSON, Markdown,
+   and self-contained HTML output (`--json`/`--md`/`--html`). The HTML
+   report (`report/html.py`) is a single offline-viewable file with
+   severity/rule filters, free-text search, and a word-level before/after
+   diff — open it directly in a browser, no server needed.
 
 Adding a new rule is just dropping a `rules/<rule_id>.py` file with a
 `RULE_ID`, optional `SCOPE` (`"page"`, default, or `"site"`), and a `check`
 function — `rules/registry.py` discovers it automatically.
+
+## GitHub Action
+
+`action/action.yml` is a composite action usable from any repo (it
+installs RankGuard as a `uv tool` from its own checkout — not `uv sync` —
+specifically so it isn't tied to running inside RankGuard's own project).
+On every run it:
+
+- Runs `rankguard diff` and writes `rankguard-report.json`,
+  `rankguard-report.md`, and `rankguard-report.html`.
+- Uploads `rankguard-report.html` as a build artifact
+  (`actions/upload-artifact`), downloadable from the run's **Artifacts**
+  section.
+- Posts (or updates, matching on the `<!-- rankguard -->` marker) a PR
+  comment with the Markdown report plus a link to that run — click
+  through to the Artifacts section for the full interactive HTML report.
+- Fails the job if any finding meets `fail-on` (default `critical`).
+
+Every `inputs.*` value is passed to the shell via `env:`, never inlined
+into a `run:` script, so a malicious PR title or branch name used as an
+input can't inject shell commands. See `.github/workflows/example.yml`
+for a full consumer workflow (builds the PR's base and head commits,
+serves both, then calls this action).
 
 ## Commands
 

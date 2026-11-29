@@ -44,6 +44,21 @@ def test_action_yml_never_inlines_inputs_inside_a_run_block():
         assert "${{ inputs." not in run_script, f"inline inputs. in step: {step.get('name')}"
 
 
+def test_action_yml_uploads_html_report_artifact_and_links_run():
+    data = yaml.safe_load((REPO_ROOT / "action" / "action.yml").read_text(encoding="utf-8"))
+    steps = data["runs"]["steps"]
+
+    upload_steps = [s for s in steps if s.get("uses", "").startswith("actions/upload-artifact")]
+    assert upload_steps, "expected an actions/upload-artifact step"
+    assert upload_steps[0]["with"]["path"] == "rankguard-report.html"
+
+    diff_step = next(s for s in steps if "run" in s and "rankguard diff" in s["run"])
+    assert "--html rankguard-report.html" in diff_step["run"]
+
+    comment_step = next(s for s in steps if "run" in s and "gh pr comment" in s["run"])
+    assert "github.run_id" in comment_step["env"]["RUN_URL"]
+
+
 def test_example_workflow_yml_is_valid():
     data = yaml.safe_load(
         (REPO_ROOT / ".github" / "workflows" / "example.yml").read_text(encoding="utf-8")
