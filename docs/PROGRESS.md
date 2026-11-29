@@ -82,6 +82,24 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   against `git diff --name-only <branch>~1 <branch>` rather than a live
   `git diff --name-only master <branch>` as PLAN 1c literally says — see
   Questions below. `uv run pytest` -> 35 passed, 1 skipped.
+- **T1.5** done. `scripts/fixture.py` manages `.work/<variant>` as detached
+  `git worktree`s (one per slug under fixtures/regressions/ plus the special
+  `master` baseline), each cached by commit sha in `.work/<variant>/.built`
+  so `prepare` skips `npm ci`/`npm run build` when the branch hasn't moved.
+  `up <variant>` prepares baseline + variant and serves them via `next
+  start` on :3000/:3001, polling for HTTP 200 before returning; `down` kills
+  both by PID (`taskkill /T /F` on Windows) using `.work/pids.json`; `check`
+  prepares all 17 variants and reports pass/fail. Hit a real bug while
+  testing: `subprocess.run(..., text=True)` without an explicit `encoding`
+  crashed (`UnicodeDecodeError` in a reader thread) decoding npm's UTF-8
+  output as cp1252, Windows' default console encoding — fixed by passing
+  `encoding="utf-8", errors="replace"` on every subprocess call that
+  captures text output. Verified: `check` built all 17 variants OK; `up
+  title-removed` served baseline (`<title>Home</title>`) and the variant
+  (title emptied -> Next.js omits the `<title>` tag entirely rather than
+  rendering it empty, worth remembering for the title_changed rule) on
+  :3000/:3001; `down` freed both ports (curl now gets connection refused on
+  both).
 
 ## Questions
 

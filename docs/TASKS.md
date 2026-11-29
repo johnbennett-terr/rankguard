@@ -47,7 +47,7 @@ Specs for every task are in docs/PLAN.md.
   (empty expected_findings allowed only when slug starts with `control-`).
   `culprit_files` must equal `git diff --name-only master <branch>`; add a test for that.
   *Done:* `uv run pytest` passes.
-- [ ] **T1.5** scripts/fixture.py (prepare / up / down / check) per PLAN 1d.
+- [x] **T1.5** scripts/fixture.py (prepare / up / down / check) per PLAN 1d.
   *Done:* `uv run python scripts/fixture.py check` builds all 17 variants;
   `up title-removed` serves both ports; `down` frees them.
 
