@@ -1,7 +1,7 @@
 import { SITE_URL } from "../lib/site";
 
 export const metadata = {
-  title: "Home",
+  title: "",
   description: "Acme Widgets makes sturdy, reliable widgets for every job.",
   alternates: {
     canonical: `${SITE_URL}/`,
