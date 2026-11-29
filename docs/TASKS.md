@@ -105,7 +105,7 @@ Specs: docs/PLAN.md "Round 2". Expectation changes listed in PLAN 10.1/10.2
 are human-approved; no other expected.json edits are allowed.
 
 ## Phase 10 - Fixes
-- [ ] **T10.1** Collapse cascading link findings + `Finding.related_paths` (PLAN 10.1).
+- [x] **T10.1** Collapse cascading link findings + `Finding.related_paths` (PLAN 10.1).
   *Done:* unit tests for grouping and folding; live eval: broken-internal-link
   and status-code-regression each produce exactly 1 non-info finding.
 - [ ] **T10.2** `hreflang_reciprocity` site rule + approved expected.json addition.

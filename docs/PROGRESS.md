@@ -389,6 +389,50 @@ the rule registry distinguishes page/site scope cleanly.
   precision down without being wrong). `uv run pytest -m live` -> 1 passed
   in ~59s. Phase 8 is complete.
 
+## 2026-11-30 Round 2 session
+
+- **T10.1** done. Reworked `internal_link_broken` to group by broken
+  *target* path instead of emitting one finding per linking page —
+  `page_path` is now the target (e.g. `/abuot`), and a new
+  `Finding.related_paths: list[str]` carries every page that links there.
+  Added `diff.py::_fold_cascading_link_findings`, a post-processing pass
+  that merges an `internal_link_broken` finding's `related_paths` into an
+  existing `status_code_changed` finding on the same path and drops the
+  separate finding, since a page's own status-code regression is the root
+  cause of it also being a broken link target. Went further than PLAN
+  10.1's literal wording once I actually re-ran the live check: a 404 page
+  was *also* spuriously tripping `robots_meta_changed`, `canonical_changed`,
+  `meta_description_changed`, `structured_data_changed`, and `title_changed`
+  — Next.js's not-found page has no title/canonical/meta/JSON-LD, so every
+  content rule saw that as "removed." Fixed by making `diff_pages` run
+  `status_code_changed` first (not registry order — resolved by scanning
+  `PAGE_RULES` for the module whose `RULE_ID` matches, fresh on every call
+  so monkeypatched tests still see it) and returning immediately if it
+  fires, skipping every other page rule for that pair entirely: once a
+  page is confirmed to have become an error page, nothing else about its
+  content is worth comparing. This was necessary to hit the Done check's
+  literal "exactly 1 non-info finding" for `status-code-regression` — PLAN
+  10.1's bullets only described the link-folding half, but its own Problem
+  statement already counted `status-code-regression: 8 findings` as part
+  of what needed fixing, so this reads as in-scope rather than a new
+  decision needing approval. **Human-approved expectation change applied**
+  (PLAN 10.1): `broken-internal-link/expected.json`'s single expected
+  finding moved from `page_path: "/"` to `page_path: "/abuot"`, and
+  `must_not_flag` now lists real paths again (`/`, `/products`, `/blog`,
+  `/about`) since none of them get an individual finding anymore — this
+  also resolves the T1.4 Question about that branch's empty
+  `must_not_flag`. No other expected.json file touched. Live spot-checks:
+  `broken-internal-link` -> exactly one `internal_link_broken` finding on
+  `/abuot` (`related_paths` had 17 entries, not 16 — the not-found page
+  itself still renders the shared footer and links to itself, which is
+  correct, not a bug); `status-code-regression` -> exactly one
+  `status_code_changed` finding on `/products/widget-b`. Added unit tests
+  for the new grouping, the fold, and the status-code short-circuit;
+  updated the T4.2 golden JSON fixture for the new `related_paths` field
+  (markdown golden unaffected — no sample finding has related paths) and
+  added a markdown-rendering test for the new collapsible `<details>` cell.
+  `uv run pytest` -> 174 passed, 1 deselected; lint/format clean.
+
 ## Questions
 
 - **T3.3, `hreflang_changed` doesn't check cross-page reciprocity:** PLAN
