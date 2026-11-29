@@ -100,6 +100,20 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   rendering it empty, worth remembering for the title_changed rule) on
   :3000/:3001; `down` freed both ports (curl now gets connection refused on
   both).
+- **T2.1** done. Extended `PageSnapshot` with `redirect_chain`, `final_url`,
+  `x_robots_tag`, `h1s` (a `@property` derived from `headings`, not a stored
+  field), `word_count_raw`/`word_count_rendered`, `structured_data_errors`,
+  and simplified `internal_links` from `list[LinkInfo]` to `list[str]`
+  (normalized paths) per plan. Added `SiteSnapshot`. Made
+  `StructuredDataBlock.schema_type` optional so invalid-JSON blocks can
+  still be recorded (with the parse error going to
+  `structured_data_errors`). Added `urls.py::to_path` and 20 parametrized
+  cases in `tests/test_urls.py` (plan asked for >=15). Caught a real bug
+  while running the new tests: `urlsplit(...).hostname` strips the port, so
+  `http://localhost:3000/...` wasn't matching a known host of
+  `"localhost:3000"` — switched to matching on `.netloc` (host:port)
+  instead of `.hostname`. `uv run pytest` -> 56 passed, 1 skipped;
+  `ruff check` clean on the new/changed files.
 
 ## Questions
 

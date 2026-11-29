@@ -52,7 +52,7 @@ Specs for every task are in docs/PLAN.md.
   `up title-removed` serves both ports; `down` frees them.
 
 ## Phase 2 - Snapshots (PLAN Phase 2)
-- [ ] **T2.1** models.py extensions + urls.py with unit tests (>= 15 cases for to_path).
+- [x] **T2.1** models.py extensions + urls.py with unit tests (>= 15 cases for to_path).
   *Done:* pytest passes.
 - [ ] **T2.2** parser.py + saved HTML test files + tests for every field.
   *Done:* pytest passes; no network used in tests.
