@@ -17,7 +17,7 @@ Specs for every task are in docs/PLAN.md.
 ---
 
 ## Phase 0 - Hygiene
-- [ ] **T0.1** Remove the leaked key from history. `.gitignore` already has the
+- [x] **T0.1** Remove the leaked key from history. `.gitignore` already has the
   key line deleted in the working tree. Add `.env`, `.env.*`, `!.env.example`,
   `.work/` to .gitignore, then `git add .gitignore` and
   `git commit --amend --no-edit` (HEAD of master, 8b6209b, is the only commit
