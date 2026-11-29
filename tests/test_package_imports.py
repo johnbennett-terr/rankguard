@@ -1,4 +1,6 @@
-"""Smoke tests: the scaffold should import cleanly even before rules exist."""
+"""Smoke tests: the package should import cleanly and rule auto-discovery should run."""
+
+import importlib
 
 import rankguard
 import rankguard.cli
@@ -16,8 +18,20 @@ def test_package_has_version():
     assert rankguard.__doc__
 
 
-def test_rule_registry_starts_empty():
-    assert rankguard.rules.registry.ALL_RULES == []
+def test_rule_registry_discovers_page_rules():
+    rule_ids = {
+        importlib.import_module(fn.__module__).RULE_ID for fn in rankguard.rules.registry.PAGE_RULES
+    }
+    assert rule_ids == {
+        "title_changed",
+        "meta_description_changed",
+        "heading_changed",
+        "status_code_changed",
+        "redirect_changed",
+        "canonical_changed",
+        "robots_meta_changed",
+    }
+    assert rankguard.rules.registry.ALL_RULES is rankguard.rules.registry.PAGE_RULES
 
 
 def test_models_importable():

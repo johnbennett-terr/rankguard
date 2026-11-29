@@ -14,8 +14,10 @@ nothing needs to be imported here or registered by hand.
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Protocol
+from urllib.parse import urlsplit
 
 from rankguard.models import Finding, PageSnapshot
+from rankguard.snapshot.capture import PRODUCTION_DOMAIN
 
 if TYPE_CHECKING:
     from rankguard.models import DiffContext
@@ -29,3 +31,14 @@ class PageRule(Protocol):
 
 class SiteRule(Protocol):
     def __call__(self, ctx: DiffContext) -> list[Finding]: ...
+
+
+def known_hosts(ctx: DiffContext) -> set[str]:
+    """Base host, head host, and the production domain — every host a
+    canonical/hreflang/redirect target should normalize against."""
+    hosts = {PRODUCTION_DOMAIN}
+    for site in (ctx.base, ctx.head):
+        host = urlsplit(site.base_url).netloc
+        if host:
+            hosts.add(host)
+    return hosts
