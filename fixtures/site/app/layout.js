@@ -26,7 +26,7 @@ export default function RootLayout({ children }) {
             <a href="/">Home</a>
             <a href="/products">Products</a>
             <a href="/blog">Blog</a>
-            <a href="/about">About</a>
+            <a href="/abuot">About</a>
           </nav>
         </footer>
       </body>
