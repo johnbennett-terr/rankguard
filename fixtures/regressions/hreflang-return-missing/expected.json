@@ -11,6 +11,14 @@
       "before": "en, fr, x-default",
       "after": "fr, x-default",
       "message": "hreflang alternate removed"
+    },
+    {
+      "rule_id": "hreflang_reciprocity",
+      "page_path": "/about",
+      "severity": "warning",
+      "before": "/fr/about listed en -> /about",
+      "after": "/fr/about no longer lists en",
+      "message": "/fr/about no longer reciprocates this page's hreflang alternate"
     }
   ],
   "culprit_files": ["fixtures/site/app/fr/about/page.js"],

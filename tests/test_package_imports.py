@@ -41,7 +41,12 @@ def test_rule_registry_discovers_site_rules():
     rule_ids = {
         importlib.import_module(fn.__module__).RULE_ID for fn in rankguard.rules.registry.SITE_RULES
     }
-    assert rule_ids == {"robots_txt_blocked", "internal_link_broken", "internal_links_lost"}
+    assert rule_ids == {
+        "robots_txt_blocked",
+        "internal_link_broken",
+        "internal_links_lost",
+        "hreflang_reciprocity",
+    }
 
 
 def test_models_importable():
