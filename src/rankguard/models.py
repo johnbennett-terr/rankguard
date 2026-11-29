@@ -91,3 +91,4 @@ class Finding(BaseModel):
     message: str
     before: str | None = None
     after: str | None = None
+    clicks: int | None = None

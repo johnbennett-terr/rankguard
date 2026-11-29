@@ -142,3 +142,39 @@ def test_diff_snapshots_respects_ignore_rules_config(tmp_path):
         app, ["diff-snapshots", str(base_file), str(head_file), "--config", str(config_file)]
     )
     assert result.exit_code == 0
+
+
+def test_diff_snapshots_traffic_downgrades_critical_on_low_traffic_page(tmp_path):
+    base_file, head_file = tmp_path / "base.json", tmp_path / "head.json"
+    _write_site(
+        base_file,
+        {
+            "/fr/about": PageSnapshot(
+                url="https://fixture.rankguard.dev/fr/about",
+                path="/fr/about",
+                status_code=200,
+                title="A propos",
+            )
+        },
+    )
+    _write_site(
+        head_file,
+        {
+            "/fr/about": PageSnapshot(
+                url="https://fixture.rankguard.dev/fr/about",
+                path="/fr/about",
+                status_code=200,
+                title="",
+            )
+        },
+    )
+    traffic_file = tmp_path / "traffic.csv"
+    traffic_file.write_text("path,clicks,impressions\n/fr/about,5,60\n", encoding="utf-8")
+
+    result = runner.invoke(
+        app,
+        ["diff-snapshots", str(base_file), str(head_file), "--traffic", str(traffic_file)],
+    )
+    # title_changed on "/" is critical by default, but 5 clicks < low_traffic_clicks (10)
+    # downgrades it to warning, so --fail-on critical (the default) exits 0.
+    assert result.exit_code == 0

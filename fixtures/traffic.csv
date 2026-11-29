@@ -1,0 +1,17 @@
+path,clicks,impressions
+/,5000,20000
+/products,1200,6000
+/products/widget-a,2000,9000
+/products/widget-b,300,1800
+/products/widget-c,150,900
+/products/widget-d,80,600
+/blog,400,2500
+/blog/hello-world,60,500
+/blog/choosing-the-right-widget,500,3000
+/blog/widget-maintenance-schedule,90,700
+/blog/shipping-and-returns-explained,70,600
+/blog/customer-spotlight-cabinetry-shop,40,400
+/blog/five-years-of-acme-widgets,55,450
+/about,120,900
+/fr/about,5,60
+/docs/getting-started,200,1200

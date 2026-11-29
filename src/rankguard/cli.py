@@ -13,6 +13,8 @@ from rich.table import Table
 from rankguard.config import filter_findings as apply_config_filters
 from rankguard.config import load_config, should_fail
 from rankguard.diff import diff_site
+from rankguard.impact import adjust as apply_traffic_impact
+from rankguard.impact import load_traffic
 from rankguard.models import Finding, SiteSnapshot
 from rankguard.report.markdown import render as render_markdown
 from rankguard.snapshot.capture import capture_site
@@ -63,10 +65,17 @@ def _run_diff(
     json_out: Path | None,
     md_out: Path | None,
     fail_on: str | None,
+    traffic_path: Path | None = None,
 ) -> int:
     cfg = load_config(config_path)
     findings = diff_site(base_site, head_site, labels)
     findings = apply_config_filters(findings, cfg)
+
+    if traffic_path:
+        traffic = load_traffic(traffic_path)
+        findings = apply_traffic_impact(
+            findings, traffic, cfg.low_traffic_clicks, cfg.high_traffic_clicks
+        )
 
     _print_table(findings)
     _write_outputs(findings, json_out, md_out)
@@ -103,12 +112,15 @@ def diff(
     fail_on: str | None = typer.Option(
         None, "--fail-on", help="critical|warning|never (default: critical, or rankguard.yml)"
     ),
+    traffic: Path | None = typer.Option(
+        None, "--traffic", help="Path to a path,clicks,impressions CSV for impact weighting"
+    ),
 ) -> None:
     """Snapshot BASE and HEAD, diff them, and report SEO regressions."""
     base_site = asyncio.run(capture_site(base))
     head_site = asyncio.run(capture_site(head))
     exit_code = _run_diff(
-        base_site, head_site, _parse_labels(labels), config, json_out, md_out, fail_on
+        base_site, head_site, _parse_labels(labels), config, json_out, md_out, fail_on, traffic
     )
     raise typer.Exit(code=exit_code)
 
@@ -124,12 +136,15 @@ def diff_snapshots(
     fail_on: str | None = typer.Option(
         None, "--fail-on", help="critical|warning|never (default: critical, or rankguard.yml)"
     ),
+    traffic: Path | None = typer.Option(
+        None, "--traffic", help="Path to a path,clicks,impressions CSV for impact weighting"
+    ),
 ) -> None:
     """Diff two already-captured SiteSnapshot JSON files (offline, no network)."""
     base_site = SiteSnapshot.model_validate_json(base_file.read_text(encoding="utf-8"))
     head_site = SiteSnapshot.model_validate_json(head_file.read_text(encoding="utf-8"))
     exit_code = _run_diff(
-        base_site, head_site, _parse_labels(labels), config, json_out, md_out, fail_on
+        base_site, head_site, _parse_labels(labels), config, json_out, md_out, fail_on, traffic
     )
     raise typer.Exit(code=exit_code)
 

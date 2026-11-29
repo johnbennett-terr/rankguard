@@ -5,7 +5,8 @@
     "severity": "critical",
     "message": "Title tag removed",
     "before": "Acme Widgets",
-    "after": ""
+    "after": "",
+    "clicks": null
   },
   {
     "rule_id": "meta_description_changed",
@@ -13,7 +14,8 @@
     "severity": "warning",
     "message": "Meta description removed",
     "before": "A sturdy widget.",
-    "after": null
+    "after": null,
+    "clicks": null
   },
   {
     "rule_id": "title_changed",
@@ -21,6 +23,7 @@
     "severity": "info",
     "message": "Title text changed",
     "before": "Widget C",
-    "after": "Widget C Mini"
+    "after": "Widget C Mini",
+    "clicks": null
   }
 ]
