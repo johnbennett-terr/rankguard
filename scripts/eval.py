@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import fnmatch
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -32,6 +33,7 @@ REGRESSIONS_DIR = REPO_ROOT / "fixtures" / "regressions"
 FIXTURE_PATHS = REPO_ROOT / "fixtures" / "paths.txt"
 RESULTS_MD = REPO_ROOT / "docs" / "eval-results.md"
 RESULTS_JSON = REPO_ROOT / ".work" / "eval.json"
+HISTORY_JSONL = REPO_ROOT / "docs" / "eval-history.jsonl"
 
 BASE_PORT = 3000
 HEAD_PORT = 3001
@@ -74,6 +76,7 @@ def _match_branch(findings: list[Finding], expected: dict) -> dict:
         "regression": expected["regression"],
         "expected_total": len(expected["expected_findings"]),
         "hit": len(hits),
+        "hit_rule_ids": [h["rule_id"] for h in hits],
         "missed": [f"{m['rule_id']} {m['page_path']} {m['severity']}" for m in missed],
         "false_positives": [f"{f.rule_id} {f.page_path} {f.severity}" for f in false_positives],
         "non_info_findings": non_info_count,
@@ -138,8 +141,14 @@ def run_eval() -> dict:
     recall = total_hit / total_expected if total_expected else 1.0
     precision = total_hit / total_non_info if total_non_info else 1.0
 
+    rule_hits: dict[str, int] = {}
+    for r in branch_results:
+        for rule_id in r["hit_rule_ids"]:
+            rule_hits[rule_id] = rule_hits.get(rule_id, 0) + 1
+
     return {
         "branches": branch_results,
+        "rule_hits": rule_hits,
         "summary": {
             "total_expected": total_expected,
             "total_hit": total_hit,
@@ -149,6 +158,47 @@ def run_eval() -> dict:
             "total_false_positives": total_false_positives,
         },
     }
+
+
+def _git_sha() -> str:
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return result.stdout.strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return "unknown"
+
+
+def build_history_entry(results: dict, generated_at: str, git_sha: str) -> dict:
+    """One JSON-serializable record of an eval run, for docs/eval-history.jsonl."""
+    s = results["summary"]
+    return {
+        "timestamp": generated_at,
+        "git_sha": git_sha,
+        "recall": s["recall"],
+        "precision": s["precision"],
+        "false_positives": s["total_false_positives"],
+        "branches": {
+            r["regression"]: {
+                "expected": r["expected_total"],
+                "hit": r["hit"],
+                "non_info_findings": r["non_info_findings"],
+            }
+            for r in results["branches"]
+        },
+        "rule_hits": results["rule_hits"],
+    }
+
+
+def append_history(entry: dict, path: Path = HISTORY_JSONL) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry) + "\n")
 
 
 def render_markdown(results: dict, generated_at: str) -> str:
@@ -203,6 +253,9 @@ def main() -> int:
     RESULTS_JSON.write_text(json.dumps(results, indent=2), encoding="utf-8")
 
     RESULTS_MD.write_text(render_markdown(results, generated_at), encoding="utf-8")
+
+    history_entry = build_history_entry(results, generated_at, _git_sha())
+    append_history(history_entry)
 
     s = results["summary"]
     print(f"\nRecall: {s['total_hit']}/{s['total_expected']} ({s['recall']:.0%})")

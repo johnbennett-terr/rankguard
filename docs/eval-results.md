@@ -1,6 +1,6 @@
 # RankGuard eval results
 
-Generated: 2026-11-29T21:17:04.856090+00:00
+Generated: 2026-11-29T21:31:03.663794+00:00
 
 | Branch | Expected | Hit | Missed | False positives |
 |---|---|---|---|---|
