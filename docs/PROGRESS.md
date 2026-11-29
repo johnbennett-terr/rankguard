@@ -548,6 +548,26 @@ the rule registry distinguishes page/site scope cleanly.
   artifact upload, PR comment behavior) in a new README "GitHub Action"
   section. `uv run pytest` -> 191 passed, 2 deselected; lint/format clean.
   Phase 11 is complete.
+- **T12.1** done. `_match_branch` now also returns `hit_rule_ids` (the
+  rule_id of each matched expected finding); `run_eval` aggregates those
+  into a `rule_hits: dict[str, int]` counter across all branches.
+  `build_history_entry(results, generated_at, git_sha)` is a pure
+  function producing the JSONL record (timestamp, git sha, recall,
+  precision, false_positives, per-branch `{expected, hit,
+  non_info_findings}`, per-rule hit counts); `append_history` opens in
+  append mode so repeated runs accumulate rather than overwrite.
+  `_git_sha()` shells out to `git rev-parse HEAD`, falling back to
+  `"unknown"` if that ever fails (e.g. running outside a git checkout) —
+  not a scenario this project hits, but cheap to guard against for a
+  one-line subprocess call. 4 tests against a hand-built fake `results`
+  dict (no servers needed). Ran `scripts/eval.py` for real to backfill
+  the first entry: `docs/eval-history.jsonl` now has one valid JSON line
+  — same 16/16 recall, 0 FP, 107% precision as T10.4, plus the new
+  `rule_hits` breakdown (every one of the 14 rules that should fire on
+  this fixture set fired at least once; `title_changed` and
+  `structured_data_changed` hit twice each, from `control-intended-title`
+  and `jsonld-invalid`/`structured-data-removed` respectively). `uv run
+  pytest` -> 195 passed, 2 deselected; lint/format clean.
 
 ## Questions
 

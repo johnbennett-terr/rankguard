@@ -126,7 +126,7 @@ are human-approved; no other expected.json edits are allowed.
   *Done:* YAML loads; README documents it.
 
 ## Phase 12 - (B) Eval dashboard
-- [ ] **T12.1** eval.py appends to docs/eval-history.jsonl (backfill one entry
+- [x] **T12.1** eval.py appends to docs/eval-history.jsonl (backfill one entry
   from the current run). *Done:* file has >= 1 valid line; test for the writer.
 - [ ] **T12.2** scripts/build_dashboard.py -> web/dashboard/index.html with SVG charts.
   *Done:* tests pass; built file committed.
