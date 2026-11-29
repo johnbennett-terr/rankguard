@@ -56,7 +56,7 @@ Specs for every task are in docs/PLAN.md.
   *Done:* pytest passes.
 - [x] **T2.2** parser.py + saved HTML test files + tests for every field.
   *Done:* pytest passes; no network used in tests.
-- [ ] **T2.3** capture.py (redirect chains, discovery, robots.txt, concurrency) with
+- [x] **T2.3** capture.py (redirect chains, discovery, robots.txt, concurrency) with
   respx-mocked tests. `--render` path only if playwright imports; otherwise warn.
   *Done:* pytest passes; against a running baseline (`fixture.py up` any variant),
   `uv run rankguard snapshot http://localhost:3000 -o .work/base.json` lists every

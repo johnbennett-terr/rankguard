@@ -128,6 +128,28 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   violations and one unsorted-import fixup in scripts/fixture.py caught by
   the same lint pass. `uv run pytest` -> 61 passed, 1 skipped; `ruff check .`
   and `ruff format --check .` both clean across the whole repo.
+- **T2.3** done. `snapshot/capture.py`: `capture_page` follows redirects
+  manually (`follow_redirects=False` + a loop, up to 5 hops) so
+  `redirect_chain`/`final_url` are recorded and `status_code` stays the
+  *first* hop's code (e.g. 308) while the body parsed is the *final*
+  destination's HTML. `capture_site` fetches robots.txt + sitemap.xml, BFS
+  crawls from `/` (depth 3, max 200 pages, `asyncio.Semaphore(8)`), then
+  fetches any sitemap/`--paths` paths the crawl didn't already reach (e.g.
+  `/old-products`, which isn't linked or sitemapped on purpose). `--render`
+  checks whether `playwright` is importable and warns + skips instead of
+  failing if not. Added `rankguard snapshot <url> -o out.json [--render]
+  [--paths file]` to cli.py; added `[tool.ruff.lint.flake8-bugbear]
+  extend-immutable-calls` for the `typer.Option(...)`-as-default pattern,
+  which ruff's B008 otherwise flags. 6 respx-mocked tests (redirect chain,
+  no-redirect, robots.txt present/missing, sitemap parsing, full
+  crawl+sitemap-union) — all network-free. Also verified live: built the
+  master baseline via `fixture.py prepare master`, served it on :3096, and
+  `uv run rankguard snapshot http://localhost:3096 -o .work/base.json`
+  captured exactly the 16 indexable PLAN-1a routes at 200; a second run
+  with `--paths` listing `/old-products` captured it too, with
+  `redirect_chain == [[308, ".../products"]]`. Killed the dev server and
+  deleted the scratch snapshot files afterward. `uv run pytest` -> 67
+  passed, 1 skipped; lint and format clean.
 
 ## Questions
 
