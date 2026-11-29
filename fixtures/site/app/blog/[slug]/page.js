@@ -39,7 +39,12 @@ export default function BlogPostPage({ params }) {
       <p>{post.body}</p>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }}
+        dangerouslySetInnerHTML={{
+          __html:
+            post.slug === "shipping-and-returns-explained"
+              ? JSON.stringify(articleLd).slice(0, -1)
+              : JSON.stringify(articleLd),
+        }}
       />
     </main>
   );
