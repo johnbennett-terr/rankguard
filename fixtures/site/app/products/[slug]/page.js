@@ -13,7 +13,10 @@ export function generateMetadata({ params }) {
     title: product.name,
     description: product.description,
     alternates: {
-      canonical: `${SITE_URL}/products/${product.slug}`,
+      canonical:
+        params.slug === "widget-b"
+          ? `${SITE_URL}/products/widget-a`
+          : `${SITE_URL}/products/${product.slug}`,
     },
   };
 }
