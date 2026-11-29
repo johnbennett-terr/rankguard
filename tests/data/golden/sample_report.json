@@ -6,7 +6,8 @@
     "message": "Title tag removed",
     "before": "Acme Widgets",
     "after": "",
-    "clicks": null
+    "clicks": null,
+    "related_paths": []
   },
   {
     "rule_id": "meta_description_changed",
@@ -15,7 +16,8 @@
     "message": "Meta description removed",
     "before": "A sturdy widget.",
     "after": null,
-    "clicks": null
+    "clicks": null,
+    "related_paths": []
   },
   {
     "rule_id": "title_changed",
@@ -24,6 +26,7 @@
     "message": "Title text changed",
     "before": "Widget C",
     "after": "Widget C Mini",
-    "clicks": null
+    "clicks": null,
+    "related_paths": []
   }
 ]

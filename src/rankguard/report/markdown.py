@@ -38,9 +38,16 @@ def render(findings: list[Finding], marker: str = MARKER) -> str:
     for finding in shown:
         before = finding.before if finding.before is not None else "-"
         after = finding.after if finding.after is not None else "-"
+        message = finding.message
+        if finding.related_paths:
+            paths = ", ".join(finding.related_paths)
+            message += (
+                f" <details><summary>{len(finding.related_paths)} related page(s)</summary>"
+                f"{paths}</details>"
+            )
         lines.append(
             f"| {finding.severity.value} | {finding.rule_id} | {finding.page_path} "
-            f"| {before} -> {after} | {finding.message} |"
+            f"| {before} -> {after} | {message} |"
         )
     lines += ["", "</details>"]
     if rest:

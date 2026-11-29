@@ -92,3 +92,4 @@ class Finding(BaseModel):
     before: str | None = None
     after: str | None = None
     clicks: int | None = None
+    related_paths: list[str] = []

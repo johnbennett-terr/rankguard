@@ -109,3 +109,89 @@ def test_without_label_severity_is_untouched(fake_page_rule):
     findings = diff_module.diff_site(base, head)
 
     assert findings[0].severity == Severity.WARNING
+
+
+def test_fold_cascading_link_findings_merges_into_status_code_changed():
+    status_finding = Finding(
+        rule_id="status_code_changed",
+        page_path="/products/widget-b",
+        severity=Severity.CRITICAL,
+        message="Page status code regressed from 200 to 404",
+    )
+    link_finding = Finding(
+        rule_id="internal_link_broken",
+        page_path="/products/widget-b",
+        severity=Severity.CRITICAL,
+        message="Internal link target returns 404 (linked from 1 page)",
+        related_paths=["/products"],
+    )
+
+    result = diff_module._fold_cascading_link_findings([status_finding, link_finding])
+
+    assert len(result) == 1
+    assert result[0] is status_finding
+    assert result[0].related_paths == ["/products"]
+
+
+def test_fold_cascading_link_findings_leaves_unrelated_findings_alone():
+    link_finding = Finding(
+        rule_id="internal_link_broken",
+        page_path="/abuot",
+        severity=Severity.CRITICAL,
+        message="Internal link target returns 404 (linked from 16 pages)",
+        related_paths=["/", "/about"],
+    )
+    other = Finding(rule_id="title_changed", page_path="/", severity=Severity.WARNING, message="x")
+
+    result = diff_module._fold_cascading_link_findings([link_finding, other])
+
+    # "/abuot" never had a status_code_changed finding to fold into, so it stays.
+    assert result == [link_finding, other]
+
+
+def test_status_code_changed_suppresses_other_page_rules():
+    # A 404 page's missing title/canonical/etc. are a side effect of the
+    # status code regression, not independent findings.
+    before = PageSnapshot(
+        url="https://fixture.rankguard.dev/products/widget-b",
+        path="/products/widget-b",
+        status_code=200,
+        title="Widget B",
+        canonical="https://fixture.rankguard.dev/products/widget-b",
+    )
+    after = PageSnapshot(
+        url="https://fixture.rankguard.dev/products/widget-b",
+        path="/products/widget-b",
+        status_code=404,
+        title="",
+        canonical=None,
+    )
+    ctx = DiffContext(
+        base=_site({before.path: before}), head=_site({after.path: after}), labels=set()
+    )
+
+    findings = diff_module.diff_pages(before, after, ctx)
+
+    assert [f.rule_id for f in findings] == ["status_code_changed"]
+
+
+def test_fold_cascading_link_findings_merges_related_paths_without_duplicates():
+    status_finding = Finding(
+        rule_id="status_code_changed",
+        page_path="/x",
+        severity=Severity.CRITICAL,
+        message="m",
+        related_paths=["/a"],
+    )
+    link_finding = Finding(
+        rule_id="internal_link_broken",
+        page_path="/x",
+        severity=Severity.CRITICAL,
+        message="m",
+        related_paths=["/a", "/b"],
+    )
+
+    result = diff_module._fold_cascading_link_findings([status_finding, link_finding])
+
+    assert len(result) == 1
+    assert result[0].related_paths == ["/a", "/b"]

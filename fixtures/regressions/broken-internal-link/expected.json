@@ -6,13 +6,13 @@
   "expected_findings": [
     {
       "rule_id": "internal_link_broken",
-      "page_path": "/",
+      "page_path": "/abuot",
       "severity": "critical",
-      "before": "/about (200)",
-      "after": "/abuot (404)",
-      "message": "Internal link target returns 404"
+      "before": "n/a",
+      "after": "404",
+      "message": "Internal link target returns 404 (linked from 16 pages)"
     }
   ],
   "culprit_files": ["fixtures/site/app/layout.js"],
-  "must_not_flag": []
+  "must_not_flag": ["/", "/products", "/blog", "/about"]
 }

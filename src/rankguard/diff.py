@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+
 from rankguard.models import DiffContext, Finding, PageSnapshot, Severity, SiteSnapshot
 from rankguard.rules.registry import PAGE_RULES, SITE_RULES
 
@@ -9,12 +11,54 @@ from rankguard.rules.registry import PAGE_RULES, SITE_RULES
 _LABEL_DOWNGRADED_RULES = {"title_changed", "meta_description_changed", "heading_changed"}
 
 
+def _find_rule(rule_id: str):
+    for rule in PAGE_RULES:
+        module = sys.modules[rule.__module__]
+        if getattr(module, "RULE_ID", None) == rule_id:
+            return rule
+    return None
+
+
 def diff_pages(before: PageSnapshot, after: PageSnapshot, ctx: DiffContext) -> list[Finding]:
-    """Run every registered page rule against one before/after page pair."""
+    """Run every registered page rule against one before/after page pair.
+
+    `status_code_changed` runs first, regardless of registry order. If the
+    page became an error page, every other page rule's comparison is noise
+    — a 404/500 page's missing title, canonical, structured data, etc. all
+    reflect a generic error page, not an independent regression — so the
+    rest of the rules are skipped entirely for that pair. Resolved fresh
+    each call (not cached) so tests that monkeypatch PAGE_RULES see it.
+    """
+    status_rule = _find_rule("status_code_changed")
+    if status_rule is not None:
+        status_findings = status_rule(before, after, ctx)
+        if status_findings:
+            return status_findings
+
     findings: list[Finding] = []
     for rule in PAGE_RULES:
+        if rule is status_rule:
+            continue
         findings.extend(rule(before, after, ctx))
     return findings
+
+
+def _fold_cascading_link_findings(findings: list[Finding]) -> list[Finding]:
+    """If a path has both a `status_code_changed` finding and an
+    `internal_link_broken` finding (the page itself broke, and something
+    still links to it), the status code regression is the root cause —
+    fold the broken-link finding's `related_paths` into it instead of
+    reporting both.
+    """
+    status_code_findings = {f.page_path: f for f in findings if f.rule_id == "status_code_changed"}
+    kept: list[Finding] = []
+    for finding in findings:
+        target = status_code_findings.get(finding.page_path)
+        if finding.rule_id == "internal_link_broken" and target is not None:
+            target.related_paths = sorted(set(target.related_paths) | set(finding.related_paths))
+            continue
+        kept.append(finding)
+    return kept
 
 
 def diff_site(
@@ -41,6 +85,8 @@ def diff_site(
 
     for rule in SITE_RULES:
         findings.extend(rule(ctx))
+
+    findings = _fold_cascading_link_findings(findings)
 
     if "seo-change-intended" in ctx.labels:
         for finding in findings:

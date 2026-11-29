@@ -76,3 +76,18 @@ def test_more_than_max_rows_truncates_with_footer():
 def test_custom_marker_is_used():
     md = render(SAMPLE_FINDINGS, marker="<!-- custom-marker -->")
     assert md.startswith("<!-- custom-marker -->")
+
+
+def test_related_paths_render_as_collapsible_detail():
+    findings = [
+        Finding(
+            rule_id="internal_link_broken",
+            page_path="/abuot",
+            severity=Severity.CRITICAL,
+            message="Internal link target returns 404 (linked from 2 pages)",
+            related_paths=["/", "/about"],
+        )
+    ]
+    md = render(findings)
+    assert "<details><summary>2 related page(s)</summary>" in md
+    assert "/, /about" in md
