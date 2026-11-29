@@ -11,7 +11,7 @@ export function generateMetadata({ params }) {
   if (!product) return {};
   return {
     title: product.name,
-    description: product.description,
+    ...(params.slug === "widget-a" ? {} : { description: product.description }),
     alternates: {
       canonical: `${SITE_URL}/products/${product.slug}`,
     },
