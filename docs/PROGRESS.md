@@ -698,6 +698,35 @@ the rule registry distinguishes page/site scope cleanly.
   task's output actually interoperate: 16 demos listed, `noindex-added`
   returns its description and 1 finding. `uv run pytest` -> 335 passed, 2
   deselected; lint/format clean.
+- **T13.4** done. `web/playground/index.html`: two URL fields + Compare
+  button (POSTs `/api/diff`), a demo dropdown populated from `GET
+  /api/demo` (selecting one GETs `/api/demo/{slug}` instead of re-running
+  a live diff — the whole point of precomputed demo data is not crawling
+  again), a loading state with a `setInterval`-driven elapsed-seconds
+  counter, the result shown in a `sandbox="allow-scripts"` `srcdoc`
+  iframe (never a bare `src=` to an external report — the HTML report is
+  untrusted-ish since it echoes finding text, so it's sandboxed even
+  though `render_html` already escapes everything), a dashboard link, and
+  the explainer paragraph. Same self-contained inline-CSS/vanilla-JS
+  house style as the other two surfaces. Added a `live`-marked
+  `tests/test_playground_live.py` that is PLAN 13.4's Done check almost
+  verbatim: spawns `uv run rankguard serve --port 8199` with
+  `RANKGUARD_ALLOW_PRIVATE=1` as a real subprocess (not a `TestClient` —
+  the Done note specifically says "with ... `rankguard serve`"), confirms
+  `/`, `/dashboard`, and `/api/demo/noindex-added` all return 200 via
+  plain `httpx` (no browser), then runs a real `/api/diff` between the
+  `master` and `noindex-added` fixture servers and asserts the response
+  contains `robots_meta_changed` on `/blog`. Caught a real cleanup bug
+  while verifying this: `serve_proc.terminate()` only killed the `uv run`
+  wrapper process, not the uvicorn child it spawned, leaving a server
+  listening on :8199 after the test supposedly finished — confirmed by
+  curling the port after the first run. Fixed by reusing
+  `fixture_lib.kill_pid` (the same `taskkill /T /F`-based whole-tree kill
+  `scripts/fixture.py` already needed for its own `npx`-wrapped `next
+  start` processes) instead of `Popen.terminate()`. Reran: all three
+  ports (3000, 3001, 8199) confirmed closed afterward. `uv run pytest` ->
+  335 passed, 3 deselected; `uv run pytest -m live
+  tests/test_playground_live.py` -> 1 passed; lint/format clean.
 
 ## Questions
 

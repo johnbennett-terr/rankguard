@@ -142,7 +142,7 @@ are human-approved; no other expected.json edits are allowed.
   secret-leak test with a dummy MISTRAL_API_KEY passes.
 - [x] **T13.3** scripts/build_demo.py + committed web/demo/*.json for all 16 branches.
   *Done:* 16 files; each loads and its findings match that branch's eval result.
-- [ ] **T13.4** web/playground/index.html frontend.
+- [x] **T13.4** web/playground/index.html frontend.
   *Done:* with `RANKGUARD_ALLOW_PRIVATE=1 rankguard serve`, a scripted check
   (httpx, no browser) gets 200 for /, /dashboard, /api/demo/noindex-added, and a
   live /api/diff between two fixture servers returns the expected finding.
