@@ -568,6 +568,32 @@ the rule registry distinguishes page/site scope cleanly.
   `structured_data_changed` hit twice each, from `control-intended-title`
   and `jsonld-invalid`/`structured-data-removed` respectively). `uv run
   pytest` -> 195 passed, 2 deselected; lint/format clean.
+- **T12.2** done. `scripts/build_dashboard.py` is a standalone script (not
+  part of the installed `rankguard` package — it `sys.path.insert`s
+  `src/` to borrow `rankguard.rules.registry` for the master rule-id list,
+  the same sibling-module pattern `eval.py` uses for `fixture.py`) that
+  reads every line of `docs/eval-history.jsonl` and renders
+  `web/dashboard/index.html` with plain Python f-strings rather than
+  Jinja2 — simpler for a script that isn't reused by anything else (unlike
+  `render_html`, which the playground will import). Summary cards built
+  from the *latest* run; per-branch table adds a `noise = non_info_findings
+  - expected` column and a hit/miss/control status (control branches, i.e.
+  `expected == 0`, get their own neutral status so they don't show as
+  false "misses"); per-rule table cross-references every `RULE_ID`
+  discovered by the registry against the latest run's `rule_hits`, so a
+  rule that fires on nothing shows up as `uncovered` instead of just being
+  silently absent from a hits-only list. `_svg_line_chart` special-cases a
+  single-point history (draws one dot, not a one-point "line" which would
+  divide by zero computing an x-step) — the Done check specifically calls
+  out "handles a single-run history," and the dashboard currently only
+  has one real entry, so this path isn't hypothetical. 11 tests against a
+  small 2-run sample history (not the real file) covering branch-name
+  presence, latest-run summary values, single-run and empty-history
+  handling, the noise column's arithmetic, and covered/uncovered rule
+  rows. Built the real dashboard from the one real history entry and
+  committed it — all 16 branches present, all 14 known rules show
+  `covered`. `uv run pytest` -> 206 passed, 2 deselected; lint/format
+  clean. Phase 12 is complete.
 
 ## Questions
 
