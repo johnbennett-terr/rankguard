@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RankGuard Eval Dashboard</title>
+<style>
+  :root {
+    --bg: #ffffff; --bg-alt: #f6f7f9; --fg: #1a1d21; --muted: #5b6168;
+    --border: #e1e4e8; --accent: #2563eb; --good: #2f9e44; --bad: #b42318;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --bg-alt: #1d2126; --fg: #e7e9ea; --muted: #9aa1a8;
+      --border: #30353b; --accent: #6ab0ff; --good: #5ec26a; --bad: #ff6b5e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg); margin: 0; padding: 1.5rem;
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; line-height: 1.5;
+  }
+  h1 { font-size: 1.4rem; margin: 0 0 0.25rem; }
+  .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.25rem; }
+  .cards { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+  .card {
+    background: var(--bg-alt); border: 1px solid var(--border); border-radius: 8px;
+    padding: 1rem 1.25rem; min-width: 140px;
+  }
+  .card .label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+  .card .value { font-size: 1.6rem; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+  .status-hit, .status-covered { color: var(--good); }
+  .status-miss, .status-uncovered { color: var(--bad); }
+  .status-control { color: var(--muted); }
+  .charts { display: flex; flex-wrap: wrap; gap: 2rem; margin-bottom: 1.5rem; }
+  .chart h3 { font-size: 0.95rem; margin: 0 0 0.4rem; }
+  .empty { color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+<header>
+  <h1>RankGuard Eval Dashboard</h1>
+  <div class="meta">
+    Latest run: 2026-11-29T21:31:03.663794+00:00
+    &middot; 0b152db3c0a0
+    &middot; 1 run(s) in history
+  </div>
+</header>
+
+<section class="cards">
+  <div class="card"><div class="label">Recall</div><div class="value">100%</div></div><div class="card"><div class="label">Precision</div><div class="value">107%</div></div><div class="card"><div class="label">False positives</div><div class="value">0</div></div><div class="card"><div class="label">Branches</div><div class="value">16</div></div>
+</section>
+
+<section class="charts">
+  <div class="chart">
+    <h3>Recall over time</h3>
+    <svg viewBox="0 0 560 120" width="560" height="120" role="img" aria-label="single data point"><circle cx="10.0" cy="10.0" r="3" fill="#2563eb" /></svg>
+  </div>
+  <div class="chart">
+    <h3>Precision over time</h3>
+    <svg viewBox="0 0 560 120" width="560" height="120" role="img" aria-label="single data point"><circle cx="10.0" cy="38.9" r="3" fill="#2f9e44" /></svg>
+  </div>
+</section>
+
+<h2>Per-branch (latest run)</h2>
+<table>
+  <thead><tr>
+    <th>Branch</th><th>Expected</th><th>Hit</th>
+    <th>Non-info findings</th><th>Noise</th><th>Status</th>
+  </tr></thead>
+  <tbody>
+    <tr><td>broken-internal-link</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>canonical-wrong-target</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>control-content-edit</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="status-control">control</td></tr><tr><td>control-intended-title</td><td>1</td><td>1</td><td>0</td><td>-1</td><td class="status-hit">hit</td></tr><tr><td>csr-only-body</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>h1-removed</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>hreflang-return-missing</td><td>2</td><td>2</td><td>2</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>jsonld-invalid</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>meta-description-removed</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>nav-drops-products</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>noindex-added</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>redirect-made-temporary</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>robots-txt-blocks-blog</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>status-code-regression</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>structured-data-removed</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>title-removed</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr>
+  </tbody>
+</table>
+
+<h2>Per-rule coverage (latest run)</h2>
+<table>
+  <thead><tr><th>Rule</th><th>Hits</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>canonical_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>content_loss</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>heading_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>hreflang_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>hreflang_reciprocity</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>internal_link_broken</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>internal_links_lost</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>meta_description_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>redirect_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>robots_meta_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>robots_txt_blocked</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>status_code_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>structured_data_changed</td><td>2</td><td class="status-covered">covered</td></tr><tr><td>title_changed</td><td>2</td><td class="status-covered">covered</td></tr>
+  </tbody>
+</table>
+</body>
+</html>
