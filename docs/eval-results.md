@@ -1,6 +1,6 @@
 # RankGuard eval results
 
-Generated: 2026-11-29T20:36:05.087326+00:00
+Generated: 2026-11-29T21:17:04.856090+00:00
 
 | Branch | Expected | Hit | Missed | False positives |
 |---|---|---|---|---|
@@ -10,7 +10,7 @@ Generated: 2026-11-29T20:36:05.087326+00:00
 | control-intended-title | 1 | 1 | 0 | 0 |
 | csr-only-body | 1 | 1 | 0 | 0 |
 | h1-removed | 1 | 1 | 0 | 0 |
-| hreflang-return-missing | 1 | 1 | 0 | 0 |
+| hreflang-return-missing | 2 | 2 | 0 | 0 |
 | jsonld-invalid | 1 | 1 | 0 | 0 |
 | meta-description-removed | 1 | 1 | 0 | 0 |
 | nav-drops-products | 1 | 1 | 0 | 0 |
@@ -23,6 +23,6 @@ Generated: 2026-11-29T20:36:05.087326+00:00
 
 ## Totals
 
-- Recall: 15/15 (100%)
-- Precision: 39%
+- Recall: 16/16 (100%)
+- Precision: 107%
 - False positives: 0
