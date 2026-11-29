@@ -71,7 +71,7 @@ Specs for every task are in docs/PLAN.md.
   *Done (each):* every rule has positive, negative and edge-case tests; pytest passes.
 
 ## Phase 4 - CLI, report, Action (PLAN Phase 4)
-- [ ] **T4.1** `rankguard diff` and `diff-snapshots`, exit codes, rankguard.yml config.
+- [x] **T4.1** `rankguard diff` and `diff-snapshots`, exit codes, rankguard.yml config.
 - [ ] **T4.2** Markdown + JSON reports with golden-file tests.
 - [ ] **T4.3** action/action.yml + .github/workflows/example.yml (validate YAML loads).
   *Done:* against `fixture.py up noindex-added`, `rankguard diff` reports

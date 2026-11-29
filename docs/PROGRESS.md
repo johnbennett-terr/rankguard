@@ -219,6 +219,28 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   build full page dicts instead of single pages. `uv run pytest` -> 137
   passed, 1 skipped; `ruff check --fix` cleaned 3 more import-sort issues,
   format clean. Phase 3 (all 13 rules) is now complete.
+- **T4.1** done. Added `config.py` (`Config` pydantic model: `fail_on`,
+  `ignore_paths` globs via `fnmatch`, `ignore_rules`, and
+  `low_traffic_clicks`/`high_traffic_clicks` for T5.1 ahead of time) plus
+  `should_fail`/`filter_findings`. Replaced the old stub `compare` CLI
+  command with `rankguard diff --base --head [--labels] [--config] [--json]
+  [--md] [--fail-on]` (snapshots both sides live) and `rankguard
+  diff-snapshots base.json head.json [...]` (loads two already-captured
+  `SiteSnapshot` files, no network — this is what the test suite and T8's
+  eval use). `--fail-on` on the CLI overrides `rankguard.yml`'s `fail_on`
+  when given; otherwise the config value applies. Wrote a real (if
+  not-yet-golden-tested) `report/markdown.py::render` now rather than
+  leaving it a stub, since `diff`/`diff-snapshots` needed something to call
+  for `--md` — severity-grouped table, summary line, capped at 60 rows with
+  an "N more in JSON" footer; T4.2 adds golden-file tests against it.
+  Tested `diff-snapshots` end-to-end with `typer.testing.CliRunner` over
+  hand-built `SiteSnapshot` JSON (critical regression -> exit 1, clean pair
+  -> exit 0, `--fail-on never` -> exit 0 even with a critical finding,
+  `ignore_rules` config suppressing a finding -> exit 0, `--json`/`--md`
+  output files). `uv run pytest` -> 150 passed, 1 skipped; lint/format
+  clean. The live "`rankguard diff` against running fixture servers" check
+  is T4.3's job (it needs `fixture.py up`), done there instead of repeating
+  it here.
 
 ## Questions
 
