@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 
@@ -65,6 +66,20 @@ class SiteSnapshot(BaseModel):
     sitemap_paths: list[str] = []
     pages: dict[str, PageSnapshot] = {}
     captured_at: datetime
+
+
+@dataclass
+class DiffContext:
+    """Shared context passed to every rule: both site snapshots + active labels.
+
+    Lives in models.py (rather than diff.py) so rule modules can import it
+    without creating a cycle through diff.py -> rules/registry.py -> each
+    rule module.
+    """
+
+    base: SiteSnapshot
+    head: SiteSnapshot
+    labels: set[str] = field(default_factory=set)
 
 
 class Finding(BaseModel):
