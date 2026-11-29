@@ -146,7 +146,7 @@ are human-approved; no other expected.json edits are allowed.
   *Done:* with `RANKGUARD_ALLOW_PRIVATE=1 rankguard serve`, a scripted check
   (httpx, no browser) gets 200 for /, /dashboard, /api/demo/noindex-added, and a
   live /api/diff between two fixture servers returns the expected finding.
-- [ ] **T13.5** Dockerfile, .dockerignore, README deploy section.
+- [x] **T13.5** Dockerfile, .dockerignore, README deploy section.
   *Done:* files exist; if `docker` is available run `docker build`, otherwise
   note "docker not installed" in PROGRESS.md (not a blocker).
 

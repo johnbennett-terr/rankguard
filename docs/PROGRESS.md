@@ -727,6 +727,37 @@ the rule registry distinguishes page/site scope cleanly.
   ports (3000, 3001, 8199) confirmed closed afterward. `uv run pytest` ->
   335 passed, 3 deselected; `uv run pytest -m live
   tests/test_playground_live.py` -> 1 passed; lint/format clean.
+- **T13.5** done. `Dockerfile` (python:3.12-slim + `uv sync --no-dev
+  --frozen`, copies `src/` and `web/` only — `fixtures/site`'s
+  node_modules would otherwise balloon the image and isn't needed to
+  serve the playground) plus a `HEALTHCHECK` hitting `/healthz` and a
+  `.dockerignore` excluding `.git`/`.venv`/`fixtures/site/node_modules`/
+  tests/docs/scripts/etc. Docker was installed but its daemon wasn't
+  running when first checked (`docker build` failed with a named-pipe
+  connection error, not a "command not found") — launched Docker Desktop
+  and it came up within about a minute, so this ended up not needing the
+  "docker not installed, note it and move on" fallback at all. First
+  build+run attempt surfaced a real inefficiency: the initial `CMD` used
+  `uv run rankguard serve ...`, and `uv run` re-syncs the environment
+  against `uv.lock` on *every invocation* by default — including dev
+  dependencies, so the container downloaded `ruff` (10MB) from the
+  network on every single container start despite the build-time `uv
+  sync --no-dev`. Fixed by calling the already-synced venv's own
+  `rankguard` binary directly (`/app/.venv/bin/rankguard serve ...`),
+  skipping `uv run` entirely at runtime. Rebuilt, ran the container, and
+  verified `/healthz`, `/`, `/dashboard`, and `/api/demo/noindex-added`
+  all return 200 with clean logs (no download chatter) — stopped and
+  removed the test container afterward. Added a README "Deploy to
+  Render" section (build/run commands, Render web-service setup, why
+  Render over a serverless platform with shorter per-invocation limits)
+  and a "Playground, HTML reports, and the eval dashboard" section
+  describing all three static surfaces and the guard's safety limits.
+  Also refreshed the README's eval numbers table and project-layout tree,
+  which were stale from the original overnight run (still showed 15/15
+  recall and 39% precision) — folded that update in here rather than
+  deferring it to T14.1, since I was already touching the file for the
+  deploy section. `uv run pytest` -> 335 passed, 3 deselected;
+  lint/format clean. Phase 13 is complete.
 
 ## Questions
 
