@@ -41,7 +41,7 @@ Specs for every task are in docs/PLAN.md.
   `git diff --stat master <branch>` touches only the intended file(s).
 - [x] **T1.3** Create the 8 new branches from PLAN 1b (6 regressions + 2 controls).
   *Done:* same check as T1.2 for each.
-- [ ] **T1.4** expected.json for the 8 new branches; add `labels`, `culprit_files`,
+- [x] **T1.4** expected.json for the 8 new branches; add `labels`, `culprit_files`,
   `must_not_flag` to the 8 existing ones (paths may have changed after T1.1 - fix them).
   Update the schema test in tests/test_fixtures_eval.py for the new fields
   (empty expected_findings allowed only when slug starts with `control-`).

@@ -71,6 +71,42 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   (`regression/<slug>`) applies to the control slugs too. All 16 branches now
   exist; `git rev-list --count master..<branch>` == 1 and `git diff --stat`
   touches only the intended file(s) for every one.
+- **T1.4** done. Added `labels`/`culprit_files`/`must_not_flag` to the 8
+  existing expected.json files (also updated their `example.com` before/after
+  strings to `fixture.rankguard.dev`) and wrote full expected.json for the 8
+  new branches. `culprit_files` taken from each branch's own single-commit
+  diff. Rewrote `tests/test_fixtures_eval.py`: schema test now requires
+  `labels`/`culprit_files`/`must_not_flag` on every branch and non-empty
+  `expected_findings` unless the slug starts with `control-`; added
+  `test_culprit_files_match_branch_commit` which compares `culprit_files`
+  against `git diff --name-only <branch>~1 <branch>` rather than a live
+  `git diff --name-only master <branch>` as PLAN 1c literally says — see
+  Questions below. `uv run pytest` -> 35 passed, 1 skipped.
 
 ## Questions
+
+- **T1.2/T1.4, master-vs-branch diffing:** PLAN 1c's Done checks use
+  `git diff --stat master <branch>` / `git diff --name-only master <branch>`.
+  Taken literally and re-run later, this breaks every time master gains a
+  commit that isn't on the branch — which happens on *every* task in this
+  overnight run, since the protocol commits a docs/PROGRESS.md +
+  docs/TASKS.md update after each one. I rebased all 16 branches onto master
+  once, after T1.1-T1.3's fixture-content commits but before T1.4, so the
+  checks were genuinely true at verification time; going forward I compute
+  `culprit_files` (and would recommend `scripts/fixture.py`/`scripts/eval.py`
+  do the same) from each branch's own commit (`<branch>~1`..`<branch>`)
+  rather than live `master`, since every branch is exactly one commit and
+  that's stable regardless of how far master moves afterward. Flagging this
+  in case the intended reading was actually "verify once at
+  authoring time," which is what I did first and what made the literal
+  check pass.
+- **T1.4, `broken-internal-link`'s `must_not_flag`:** the footer nav (with
+  the `/abuot` typo) renders on every page via the shared layout, so
+  `internal_link_broken` legitimately fires on all 16 pages, not just `/`.
+  `expected_findings` only asserts `/` (inherited from the pre-session
+  fixture design), and I could not find any existing page where this rule
+  truthfully produces no finding, so `must_not_flag` is `[]` for this one
+  branch instead of the usual 3-5 paths. Not weakening anything — there is
+  no path that both exists and is actually unaffected by this particular
+  regression.
 
