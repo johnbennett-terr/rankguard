@@ -22,6 +22,28 @@ def test_action_yml_is_valid_composite_action():
     assert "exit-code" in data["outputs"]
 
 
+def test_action_yml_installs_via_uv_tool_not_uv_sync():
+    data = yaml.safe_load((REPO_ROOT / "action" / "action.yml").read_text(encoding="utf-8"))
+    install_steps = [
+        s for s in data["runs"]["steps"] if "run" in s and "uv tool install" in s["run"]
+    ]
+    assert install_steps, "expected a step running `uv tool install`"
+    assert "github.action_path" in install_steps[0]["run"]
+    assert not any("uv sync" in s.get("run", "") for s in data["runs"]["steps"])
+
+
+def test_action_yml_never_inlines_inputs_inside_a_run_block():
+    """inputs.* must be passed through `env:`, never interpolated directly
+    into a `run:` script (PLAN 10.3) — env vars are substituted by the
+    shell, not by Actions' expression engine, which is the safer path for
+    values that could contain shell metacharacters.
+    """
+    data = yaml.safe_load((REPO_ROOT / "action" / "action.yml").read_text(encoding="utf-8"))
+    for step in data["runs"]["steps"]:
+        run_script = step.get("run", "")
+        assert "${{ inputs." not in run_script, f"inline inputs. in step: {step.get('name')}"
+
+
 def test_example_workflow_yml_is_valid():
     data = yaml.safe_load(
         (REPO_ROOT / ".github" / "workflows" / "example.yml").read_text(encoding="utf-8")
