@@ -1,0 +1,28 @@
+.git/
+.venv/
+.work/
+.ruff_cache/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Fixture Next.js site: not needed to serve the playground, and
+# node_modules would otherwise balloon the image.
+fixtures/site/node_modules/
+fixtures/site/.next/
+fixtures/site/out/
+
+tests/
+docs/
+scripts/
+action/
+.github/
+
+.env
+.env.*
+!.env.example
+
+Dockerfile
+.dockerignore
+README.md
