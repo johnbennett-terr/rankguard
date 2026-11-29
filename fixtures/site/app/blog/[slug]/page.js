@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { posts } from "../../../lib/data";
 import { SITE_URL } from "../../../lib/site";
+import PostBody from "./PostBody";
 
 export function generateStaticParams() {
   return Object.keys(posts).map((slug) => ({ slug }));
@@ -36,7 +37,11 @@ export default function BlogPostPage({ params }) {
   return (
     <main>
       <h1>{post.title}</h1>
-      <p>{post.body}</p>
+      {post.slug === "five-years-of-acme-widgets" ? (
+        <PostBody body={post.body} />
+      ) : (
+        <p>{post.body}</p>
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }}
