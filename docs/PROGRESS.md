@@ -23,6 +23,9 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   to dev group, and set `asyncio_mode`/`asyncio_default_fixture_loop_scope` +
   a `live` marker (excluded by default via `addopts`) for the Phase 8 eval test.
   `uv run python --version` -> 3.12.16; `uv run pytest` -> 11 passed, 1 skipped.
+- **T0.3** done. `npm install` in fixtures/site, committed package-lock.json.
+  `npm run build` succeeds (ran it already while building T1.1's new site
+  content, see below).
 
 ## Questions
 

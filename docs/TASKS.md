@@ -27,7 +27,7 @@ Specs for every task are in docs/PLAN.md.
   pyproject: replace optional `anthropic` with `mistralai`; add `python-dotenv`,
   `pyyaml`; dev: `pytest-asyncio`, `respx`. Optional extra `render = ["playwright"]`.
   *Done:* `uv run python --version` is 3.12.x and `uv run pytest` passes.
-- [ ] **T0.3** Fixture deps. `npm install` in fixtures/site, commit package-lock.json.
+- [x] **T0.3** Fixture deps. `npm install` in fixtures/site, commit package-lock.json.
   *Done:* `npm run build` succeeds in fixtures/site.
 
 ## Phase 1 - Fixtures (PLAN 1a-1d)
