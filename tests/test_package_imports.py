@@ -30,6 +30,9 @@ def test_rule_registry_discovers_page_rules():
         "redirect_changed",
         "canonical_changed",
         "robots_meta_changed",
+        "structured_data_changed",
+        "hreflang_changed",
+        "content_loss",
     }
     assert rankguard.rules.registry.ALL_RULES is rankguard.rules.registry.PAGE_RULES
 
