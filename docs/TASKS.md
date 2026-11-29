@@ -86,9 +86,9 @@ Specs for every task are in docs/PLAN.md.
   one test each. Do NOT call any LLM API.
 
 ## Phase 8 - Eval (PLAN Phase 8)
-- [ ] **T8.1** scripts/eval.py + `-m live` test + docs/eval-results.md.
+- [x] **T8.1** scripts/eval.py + `-m live` test + docs/eval-results.md.
   *Done:* script runs end to end over all 16 branches and writes the results file.
-- [ ] **T8.2** Fix detection gaps the eval reveals - in rules/snapshot code only,
+- [x] **T8.2** Fix detection gaps the eval reveals - in rules/snapshot code only,
   never by editing expected.json. Rerun eval. Record final recall / FP in PROGRESS.md.
   Anything still failing goes to PROGRESS.md "Questions" with your diagnosis.
 

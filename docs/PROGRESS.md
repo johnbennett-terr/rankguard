@@ -301,6 +301,38 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   imports `mistralai`, reads `.env`, or touches the filesystem/network; one
   test each confirms the pass-through / empty-object behavior. `uv run
   pytest` -> 168 passed, 1 skipped; lint/format clean.
+- **T8.1 + T8.2** done together — the one detection gap T8.1's first run
+  revealed got fixed before the first commit, so there's no separate T8.2
+  commit; this entry covers both. `scripts/eval.py` reuses
+  `scripts/fixture.py`'s `prepare`/`start_server`/`wait_for_http_200`/
+  `kill_pid` directly (imported as a sibling module via `sys.path`), serves
+  the baseline once, then for each of the 16 branches: serves it on :3001,
+  snapshots both sides, runs `diff_site` with that branch's `labels`, and
+  matches findings against `expected_findings` by rule_id + severity +
+  `fnmatch` glob on page_path. False positives = findings on
+  `must_not_flag` paths, plus any non-info finding on
+  `control-content-edit`. Writes `docs/eval-results.md` (per-branch table +
+  recall/precision/FP totals) and `.work/eval.json`. Added
+  `test_eval_recall_and_false_positives` behind the `live` marker already
+  set up in T0.2 (`addopts = -m "not live"` keeps plain `pytest` server-free).
+  First run: 14/15 recall (93%), missing `redirect_changed` on
+  `redirect-made-temporary`. Root cause: `/old-products` is intentionally
+  never linked or sitemapped (it's a redirect, not meant to be indexed), so
+  the BFS-crawl + sitemap-union discovery in `capture_site` never visits it
+  on *either* side — both snapshots simply lack any data for that path, so
+  there was nothing for `redirect_changed` to compare. This is a snapshot
+  coverage gap, not a rule bug. Fixed by adding `fixtures/paths.txt` (every
+  known fixture route, including `/old-products`) and passing it as
+  `capture_site`'s `paths_file` for the *base* capture in eval.py — since
+  the eval already propagates base's discovered paths to the head capture
+  too (to guarantee "every base path gets fetched on head," per PLAN 3),
+  fixing base's discovery automatically fixed head's. Did not touch any
+  expected.json. Rerun: **15/15 recall (100%), 0 false positives**,
+  precision 39% (expected and not a target metric — see the T1.4 Questions
+  entry on `broken-internal-link`'s shared footer producing many
+  legitimate-but-"extra" findings across unrelated pages, which drags
+  precision down without being wrong). `uv run pytest -m live` -> 1 passed
+  in ~59s. Phase 8 is complete.
 
 ## Questions
 
