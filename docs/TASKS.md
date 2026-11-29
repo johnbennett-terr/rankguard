@@ -79,7 +79,7 @@ Specs for every task are in docs/PLAN.md.
   it exits 0.
 
 ## Phase 5 - Impact (PLAN Phase 5)
-- [ ] **T5.1** fixtures/traffic.csv + impact.py + `--traffic` flag + tests.
+- [x] **T5.1** fixtures/traffic.csv + impact.py + `--traffic` flag + tests.
 
 ## Phase 6/7 - Stubs only
 - [ ] **T6.1** Stub interfaces for llm/judge.py and agent/root_cause.py per PLAN, with

@@ -276,6 +276,22 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   structurally sane (required inputs, composite `using`, the `on:` key,
   the `./head/action` step) going forward. `uv run pytest` -> 158 passed,
   1 skipped; lint/format clean. Phase 4 is complete.
+- **T5.1** done. `scripts/gen_traffic.py` produced `fixtures/traffic.csv`
+  (16 rows, `path,clicks,impressions`, skewed: home 5000 clicks and
+  widget-a 2000 at the top, `/fr/about` at 5 clicks deliberately low per
+  plan). Added `Finding.clicks: int | None = None` to models.py — had to
+  regenerate the T4.2 golden JSON fixture since `model_dump()` now
+  includes that key for every finding (markdown golden was unaffected;
+  clicks isn't rendered in the table). `impact.py::adjust` downgrades
+  critical->warning under `low_traffic_clicks` (default 10), upgrades
+  warning->critical at/above `high_traffic_clicks` (default 1000), attaches
+  `clicks` to every finding (`None` if the path has no traffic row, and
+  left unadjusted in that case), and sorts by severity then clicks
+  descending. Wired `--traffic PATH` into both `diff` and
+  `diff-snapshots`; it's opt-in and does nothing unless passed, so T8's
+  eval (which won't pass it) keeps the severities expected.json already
+  commits to. `uv run pytest` -> 166 passed, 1 skipped; lint/format clean.
+  Phase 5 is complete.
 
 ## Questions
 
