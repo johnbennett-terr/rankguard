@@ -16,7 +16,7 @@ export const metadata = {
 export default function AboutPage() {
   return (
     <main>
-      <h1>About Acme</h1>
+      <div className="heading">About Acme</div>
       <p>Acme Widgets has been building widgets since 1998.</p>
     </main>
   );
