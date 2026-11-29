@@ -2,6 +2,61 @@
 
 One entry per session: date, tasks done, tasks blocked (with reason), questions for the human.
 
+## Session summary (2026-11-29 to 2026-11-30 overnight run)
+
+**Every task in docs/TASKS.md is done. Nothing is blocked.** Phases 0-6/7
+(as stubs) and 8 of docs/PLAN.md are complete: T0.1-T9.1, all 23 tasks,
+each committed individually as `T<id>: <summary>` with a checkbox-tick +
+progress-log commit alongside.
+
+**What works:**
+- The fixture site (`fixtures/site/`) covers all of PLAN 1a: SITE_URL
+  constant, shared header/footer nav, 4 products, 6 blog posts with
+  Article JSON-LD, a docs page, `/old-products` permanent redirect,
+  reciprocal hreflang, robots.txt/sitemap.xml.
+- All 16 regression/control branches exist (8 rebased from before this
+  session, 8 new), each one commit, each with a verified `expected.json`.
+- `scripts/fixture.py` builds/serves any branch via git worktrees, cached
+  by commit sha.
+- The full rankguard pipeline is implemented end to end: snapshot
+  (httpx + selectolax, async BFS crawl + sitemap union, manual redirect
+  following) -> diff (13 rules: 10 page-level, 3 site-level, auto-discovered
+  by `rules/registry.py`) -> impact (traffic-based severity reweighting,
+  opt-in) -> report (Rich table, JSON, Markdown with golden-file tests) ->
+  CLI (`rankguard snapshot`/`diff`/`diff-snapshots`) -> GitHub Action
+  (composite, posts/updates a PR comment).
+- **Eval numbers (docs/eval-results.md): 15/15 recall (100%), 0 false
+  positives, 39% precision.** Recall and false positives are the project's
+  actual stated targets and both hit exactly. Precision is low for one
+  understood, non-bug reason (see Questions: `broken-internal-link`'s
+  shared-footer link legitimately fires on every page, which isn't wrong
+  but isn't individually enumerated in that branch's `expected.json`
+  either, so it drags precision's denominator without being a bug).
+- `uv run pytest` -> 168 passed, 1 deselected (the live eval, gated behind
+  `-m live` since it needs real servers); `uv run pytest -m live` -> 1
+  passed in ~59s; `ruff check .` and `ruff format --check .` both clean.
+
+**What's blocked:** nothing. One tool-permission snag came up (T0.1's
+`git commit --amend` was denied by the auto-mode classifier for both Bash
+and PowerShell) and was resolved when the user ran it themselves — see
+that entry below for detail. Everything else completed within this
+session's own attempts.
+
+**Open questions for the human** (none block anything, all logged in full
+under Questions below): whether `hreflang_changed`'s page-only scope
+(vs. true cross-page reciprocity checking) is acceptable long-term; whether
+the `master`-vs-branch Done-check wording in PLAN 1c was meant literally
+(breaks on every future commit) or as a one-time-verification instruction
+(what I actually did); whether `broken-internal-link`'s empty
+`must_not_flag` is acceptable given the shared-footer design.
+
+**Likely next steps** (not required by TASKS.md, just what's logically
+next): design Phase 6 (Mistral-backed semantic judge) and Phase 7
+(root-cause agent) interactively, since both are explicitly deferred to
+that per claude.md; consider whether `hreflang_changed`/`internal_link_broken`
+would benefit from being redesigned with fuller site-level context now that
+the rule registry distinguishes page/site scope cleanly.
+
 ## 2026-11-29 overnight session
 
 - **T0.1** done. Leaked Mistral key removed from `.gitignore` history: user ran

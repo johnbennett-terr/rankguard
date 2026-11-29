@@ -93,6 +93,6 @@ Specs for every task are in docs/PLAN.md.
   Anything still failing goes to PROGRESS.md "Questions" with your diagnosis.
 
 ## Final
-- [ ] **T9.1** `uv run ruff check .` and `uv run ruff format --check .` clean; README.md
+- [x] **T9.1** `uv run ruff check .` and `uv run ruff format --check .` clean; README.md
   with what RankGuard is, quickstart (PowerShell), and the eval table. Update the
   session summary in PROGRESS.md.
