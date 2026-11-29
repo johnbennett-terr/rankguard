@@ -14,7 +14,6 @@ export default function RootLayout({ children }) {
         <header>
           <nav aria-label="Main">
             <a href="/">Home</a>
-            <a href="/products">Products</a>
             <a href="/blog">Blog</a>
             <a href="/about">About</a>
             <a href="/docs/getting-started">Docs</a>
@@ -24,7 +23,6 @@ export default function RootLayout({ children }) {
         <footer>
           <nav aria-label="Footer">
             <a href="/">Home</a>
-            <a href="/products">Products</a>
             <a href="/blog">Blog</a>
             <a href="/about">About</a>
           </nav>
