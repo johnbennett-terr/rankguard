@@ -150,6 +150,25 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   `redirect_chain == [[308, ".../products"]]`. Killed the dev server and
   deleted the scratch snapshot files afterward. `uv run pytest` -> 67
   passed, 1 skipped; lint and format clean.
+- **T3.1** done. Put `DiffContext` (base/head `SiteSnapshot` + `labels: set`)
+  in models.py rather than diff.py, specifically to avoid a cycle: rule
+  modules need `DiffContext` for type hints, but diff.py imports
+  rules/registry.py which imports every rule module — if rule modules
+  imported `DiffContext` from diff.py, that would import diff.py while it's
+  still mid-initialization. models.py has no dependency on rules/diff, so
+  it's a safe leaf. Rule modules are a convention, not a base class:
+  `RULE_ID: str`, optional `SCOPE: "page"|"site"` (default `"page"`), and a
+  `check` function; `rules/registry.py` auto-discovers them via
+  `pkgutil.iter_modules` and sorts into `PAGE_RULES`/`SITE_RULES` — adding a
+  rule later is just dropping a new file, no manual registration.
+  `diff_site` pairs base/head pages by path (skips head-only "new page"
+  paths and base-only paths head never fetched at all), runs `PAGE_RULES`
+  per pair, runs `SITE_RULES` once over the whole `DiffContext`, then
+  downgrades `title_changed`/`meta_description_changed`/`heading_changed`
+  findings to `info` when `seo-change-intended` is in `labels`. Tested all
+  of this with monkeypatched fake rules in tests/test_diff.py, since no
+  real rules exist yet (T3.2-T3.4). `uv run pytest` -> 72 passed, 1 skipped;
+  lint/format clean.
 
 ## Questions
 
