@@ -13,7 +13,7 @@ export const products = {
   },
   "widget-c": {
     slug: "widget-c",
-    name: "Widget C",
+    name: "Widget C Mini",
     description: "A compact widget designed for tight spaces and light jobs.",
     price: "14.99",
   },
