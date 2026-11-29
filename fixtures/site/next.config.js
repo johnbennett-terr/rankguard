@@ -5,7 +5,7 @@ const nextConfig = {
       {
         source: "/old-products",
         destination: "/products",
-        permanent: true,
+        permanent: false,
       },
     ];
   },
