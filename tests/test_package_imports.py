@@ -9,6 +9,7 @@ import rankguard.rules.base
 import rankguard.rules.registry
 import rankguard.snapshot.capture
 import rankguard.snapshot.parser
+import rankguard.urls
 
 
 def test_package_has_version():
@@ -20,8 +21,9 @@ def test_rule_registry_starts_empty():
 
 
 def test_models_importable():
-    from rankguard.models import Finding, PageSnapshot, Severity
+    from rankguard.models import Finding, PageSnapshot, Severity, SiteSnapshot
 
     assert Severity.CRITICAL == "critical"
     assert Finding
     assert PageSnapshot
+    assert SiteSnapshot
