@@ -1,0 +1,77 @@
+name: RankGuard
+description: Detect SEO regressions between a production site and a preview deployment.
+inputs:
+  base-url:
+    description: Production site URL to compare against.
+    required: true
+  head-url:
+    description: Preview deployment URL to check for regressions.
+    required: true
+  fail-on:
+    description: Severity that fails the job (critical|warning|never).
+    required: false
+    default: critical
+  traffic-csv:
+    description: Optional path to a traffic CSV (path,clicks,impressions) for impact weighting.
+    required: false
+    default: ""
+  config:
+    description: Optional path to a rankguard.yml config file.
+    required: false
+    default: ""
+outputs:
+  exit-code:
+    description: RankGuard's exit code (0 = clean, 1 = findings met --fail-on).
+    value: ${{ steps.rankguard.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - name: Install uv
+      uses: astral-sh/setup-uv@v3
+
+    - name: Install RankGuard
+      shell: bash
+      run: uv sync
+
+    - name: Run rankguard diff
+      id: rankguard
+      shell: bash
+      run: |
+        set +e
+        args=(
+          --base "${{ inputs.base-url }}"
+          --head "${{ inputs.head-url }}"
+          --fail-on "${{ inputs.fail-on }}"
+          --json rankguard-findings.json
+          --md rankguard-report.md
+        )
+        if [ -n "${{ inputs.traffic-csv }}" ]; then
+          args+=(--traffic "${{ inputs.traffic-csv }}")
+        fi
+        if [ -n "${{ inputs.config }}" ]; then
+          args+=(--config "${{ inputs.config }}")
+        fi
+        uv run rankguard diff "${args[@]}"
+        echo "exit-code=$?" >> "$GITHUB_OUTPUT"
+
+    - name: Post or update PR comment
+      if: github.event.pull_request.number != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -e
+        marker="<!-- rankguard -->"
+        pr_number="${{ github.event.pull_request.number }}"
+        existing_id=$(gh api "repos/${{ github.repository }}/issues/$pr_number/comments" \
+          --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n1)
+        if [ -n "$existing_id" ]; then
+          gh api "repos/${{ github.repository }}/issues/comments/$existing_id" \
+            -X PATCH -f body=@rankguard-report.md
+        else
+          gh pr comment "$pr_number" --body-file rankguard-report.md
+        fi
+
+    - name: Fail the job if RankGuard found blocking regressions
+      shell: bash
+      run: exit "${{ steps.rankguard.outputs.exit-code }}"

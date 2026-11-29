@@ -1,0 +1,60 @@
+name: RankGuard Example
+
+# Example consumer workflow for action/action.yml. Builds the PR's base and
+# head commits of fixtures/site in the runner, serves both locally, then
+# runs the RankGuard action against them. Cannot be run outside a real PR
+# context (needs github.event.pull_request); kept here for reference and
+# validated as YAML only, not executed, by this project's own CI.
+
+"on":
+  pull_request:
+
+jobs:
+  rankguard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout head (PR branch)
+        uses: actions/checkout@v4
+        with:
+          path: head
+
+      - name: Checkout base (PR base sha)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build base site
+        working-directory: base/fixtures/site
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build head site
+        working-directory: head/fixtures/site
+        run: |
+          npm ci
+          npm run build
+
+      - name: Serve base site in the background
+        working-directory: base/fixtures/site
+        run: npx next start -p 3000 &
+
+      - name: Serve head site in the background
+        working-directory: head/fixtures/site
+        run: npx next start -p 3001 &
+
+      - name: Wait for both servers to answer
+        run: npx --yes wait-on http://localhost:3000 http://localhost:3001
+
+      - name: Run RankGuard
+        uses: ./head/action
+        with:
+          base-url: http://localhost:3000
+          head-url: http://localhost:3001
+          fail-on: critical
