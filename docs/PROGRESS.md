@@ -241,6 +241,19 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   clean. The live "`rankguard diff` against running fixture servers" check
   is T4.3's job (it needs `fixture.py up`), done there instead of repeating
   it here.
+- **T4.2** done. Wrapped the findings table in `<details open><summary>
+  Findings</summary>...</details>` for the "collapsible details" part of
+  the spec. Golden files under `tests/data/golden/` (`sample_report.md`,
+  `sample_report.json`) generated once from a fixed 3-finding list
+  (critical/warning/info, one with `after=""`, one with `after=None`) and
+  committed; `test_markdown_matches_golden_file`/`test_json_shape_matches_
+  golden_file` compare `render()`/`model_dump()` output against them
+  byte-for-byte, so any future formatting change has to touch the golden
+  file deliberately instead of silently drifting. Also added non-golden
+  tests for severity ordering (critical first), the `MAX_ROWS` (60) +
+  "N more in JSON" truncation footer, the no-findings message, and a
+  custom `marker` argument. `uv run pytest` -> 156 passed, 1 skipped;
+  lint/format clean.
 
 ## Questions
 

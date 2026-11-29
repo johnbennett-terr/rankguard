@@ -72,7 +72,7 @@ Specs for every task are in docs/PLAN.md.
 
 ## Phase 4 - CLI, report, Action (PLAN Phase 4)
 - [x] **T4.1** `rankguard diff` and `diff-snapshots`, exit codes, rankguard.yml config.
-- [ ] **T4.2** Markdown + JSON reports with golden-file tests.
+- [x] **T4.2** Markdown + JSON reports with golden-file tests.
 - [ ] **T4.3** action/action.yml + .github/workflows/example.yml (validate YAML loads).
   *Done:* against `fixture.py up noindex-added`, `rankguard diff` reports
   robots_meta_changed on /blog as critical and exits 1; against `up control-content-edit`
