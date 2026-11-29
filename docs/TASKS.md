@@ -67,7 +67,7 @@ Specs for every task are in docs/PLAN.md.
 - [x] **T3.2** Page rules: status_code_changed, redirect_changed, robots_meta_changed,
   canonical_changed, title_changed, meta_description_changed, heading_changed.
 - [x] **T3.3** Page rules: structured_data_changed, hreflang_changed, content_loss.
-- [ ] **T3.4** Site rules: robots_txt_blocked, internal_link_broken, internal_links_lost.
+- [x] **T3.4** Site rules: robots_txt_blocked, internal_link_broken, internal_links_lost.
   *Done (each):* every rule has positive, negative and edge-case tests; pytest passes.
 
 ## Phase 4 - CLI, report, Action (PLAN Phase 4)

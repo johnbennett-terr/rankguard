@@ -202,6 +202,23 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   content can be caught even without a word-count regression at the
   before/after level. 14 new tests. `uv run pytest` -> 122 passed, 1
   skipped; `ruff check --fix` cleaned up 3 import-sort issues, format clean.
+- **T3.4** done, all `SCOPE = "site"`. `robots_txt_blocked` parses both
+  robots.txt bodies (last-seen `User-agent` applies to subsequent
+  `Disallow` lines — not a full spec parser, just enough for this
+  project's robots.txt), finds base paths newly disallowed on head, and
+  groups contiguous results under a common directory into a glob (e.g.
+  `/blog/*`) matching expected.json's glob convention; a single newly
+  blocked path reports itself, not a 1-item glob. `internal_link_broken`
+  walks every head page's `internal_links`, looks up each target in
+  `ctx.head.pages`, and fires unless that exact (page, link) pair was
+  already broken on base too (so a link that's been 404 forever doesn't
+  get re-flagged every run). `internal_links_lost` counts sitewide inlinks
+  per target path on each side and fires at a >=80% drop. 14 new tests
+  covering a hand-built mini base/head pair each; extended
+  `tests/test_rules/conftest.py` with `make_site`/richer `make_ctx` to
+  build full page dicts instead of single pages. `uv run pytest` -> 137
+  passed, 1 skipped; `ruff check --fix` cleaned 3 more import-sort issues,
+  format clean. Phase 3 (all 13 rules) is now complete.
 
 ## Questions
 
