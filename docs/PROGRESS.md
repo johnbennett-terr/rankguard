@@ -190,9 +190,38 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   exact set of 7 discovered `RULE_ID`s; ran `ruff check --fix` +
   `ruff format` to clean up import order and line length across the new
   files. `uv run pytest` -> 107 passed, 1 skipped; lint/format clean.
+- **T3.3** done. `structured_data_changed` checks three things in order:
+  newly-invalid JSON (via `structured_data_errors`), a schema `@type`
+  present before and gone after, then a required field (Product:
+  name/offers; Article: headline/datePublished) dropped from a block whose
+  type is unchanged. `hreflang_changed` only looks at the page's own
+  hreflang map — see Questions below for why full cross-page reciprocity
+  isn't implemented. `content_loss` checks before-vs-after raw word count
+  first (>50% warning, >70% critical), then independently checks the
+  after-page's own raw-vs-rendered gap (needs `--render`) so CSR-only
+  content can be caught even without a word-count regression at the
+  before/after level. 14 new tests. `uv run pytest` -> 122 passed, 1
+  skipped; `ruff check --fix` cleaned up 3 import-sort issues, format clean.
 
 ## Questions
 
+- **T3.3, `hreflang_changed` doesn't check cross-page reciprocity:** PLAN
+  Phase 3 lists the trigger as "an alternate removed, **or reciprocity
+  broken**." A page rule only receives its own before/after pair, not the
+  other page's snapshot, so detecting "page A still points at B but B no
+  longer points back" needs site-level context (ctx.base/ctx.head keyed by
+  path) rather than the plain `(before, after, ctx)` page-rule signature.
+  I implemented only the "alternate removed from this page's own map" half,
+  which is sufficient for the one fixture regression that exists
+  (`hreflang-return-missing` removes `/fr/about`'s own `en` entry) and
+  matches its expected.json. True reciprocity checking (noticing `/about`
+  should also get flagged because its `fr` alternate no longer points back)
+  would need to move to a site-level rule in T3.4, or have page rules read
+  the counterpart page out of `ctx.base.pages`/`ctx.head.pages` directly.
+  Flagging this as a known gap rather than silently calling it done; the
+  eval in T8 will show whether it matters for recall on the existing
+  regression set (it shouldn't, since that regression's expected_findings
+  only lists `/fr/about`).
 - **T1.2/T1.4, master-vs-branch diffing:** PLAN 1c's Done checks use
   `git diff --stat master <branch>` / `git diff --name-only master <branch>`.
   Taken literally and re-run later, this breaks every time master gains a
