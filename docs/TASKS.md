@@ -113,7 +113,7 @@ are human-approved; no other expected.json edits are allowed.
 - [x] **T10.3** Action fix (uv tool install from action_path, inputs via env).
   *Done:* YAML loads; grep shows no `${{ inputs.` inside any `run:` block;
   `uv tool install .` then `rankguard --help` works from a temp directory outside the repo.
-- [ ] **T10.4** Rerun live eval. *Done:* recall 16/16, 0 FP, precision >= 90%,
+- [x] **T10.4** Rerun live eval. *Done:* recall 16/16, 0 FP, precision >= 90%,
   recorded in PROGRESS.md. If precision is below 90%, diagnose the noisy
   rule(s) in PROGRESS.md Questions; fix only in rule code.
 

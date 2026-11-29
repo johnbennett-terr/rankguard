@@ -478,6 +478,25 @@ the rule registry distinguishes page/site scope cleanly.
   printed the full command list (`snapshot`/`diff`/`diff-snapshots`).
   Uninstalled the tool afterward. `uv run pytest` -> 181 passed, 1
   deselected; lint/format clean.
+- **T10.4** done. Reran `scripts/eval.py`: **recall 16/16 (100%), 0 false
+  positives, precision 107%** (clears the >= 90% target). Per-branch
+  breakdown in `.work/eval.json` shows every single branch now has
+  `hit == non_info_findings == all_findings` — zero extra/noisy findings
+  anywhere, a real jump from the pre-Phase-10 39%. Precision reads above
+  100% for one specific, non-bug reason worth recording rather than
+  "fixing": `control-intended-title`'s one expected finding is
+  *info*-severity (the `seo-change-intended` label downgrade), so it
+  counts toward `total_hit` (the numerator — rule_id/page_path/severity
+  all matched) but is correctly excluded from
+  `total_non_info_findings` (the denominator, which is non-info findings
+  by definition). One info-severity hit with nothing to divide it by is
+  enough to push `total_hit` above `total_non_info_findings`, since
+  that's an edge case the formula's own definition produces whenever any
+  expected finding is itself info-severity — not something to chase with
+  a rule-code change. No diagnosis/fix needed per T10.4's own instructions
+  (precision already clears 90%). `uv run pytest -m live` -> 1 passed in
+  ~57s, confirming the script and the test agree. No leftover servers
+  after the run (both ports closed). Phase 10 is complete.
 
 ## Questions
 
