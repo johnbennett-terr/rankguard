@@ -61,3 +61,12 @@ tests/
 
 ## Status
 See docs/TASKS.md checkboxes.
+
+## Round 2 decisions (2026-11-30)
+- Frontend = three static, self-contained HTML surfaces (no CDN, no build step):
+  HTML report (report/html.py), eval dashboard (web/dashboard), playground (web/playground).
+- Playground backend: FastAPI via `rankguard serve`. It fetches user-supplied URLs,
+  so server/guard.py SSRF protections are mandatory and must not be relaxed
+  except via RANKGUARD_ALLOW_PRIVATE=1 for local dev.
+- Mistral key stays server-side only; never sent to the browser, logged, or returned.
+- Hosting target for the playground: Render (deploy is done by the human).

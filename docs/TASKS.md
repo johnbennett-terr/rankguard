@@ -96,3 +96,60 @@ Specs for every task are in docs/PLAN.md.
 - [x] **T9.1** `uv run ruff check .` and `uv run ruff format --check .` clean; README.md
   with what RankGuard is, quickstart (PowerShell), and the eval table. Update the
   session summary in PROGRESS.md.
+
+---
+
+# Round 2 (approved 2026-11-30) - same protocol as above
+
+Specs: docs/PLAN.md "Round 2". Expectation changes listed in PLAN 10.1/10.2
+are human-approved; no other expected.json edits are allowed.
+
+## Phase 10 - Fixes
+- [ ] **T10.1** Collapse cascading link findings + `Finding.related_paths` (PLAN 10.1).
+  *Done:* unit tests for grouping and folding; live eval: broken-internal-link
+  and status-code-regression each produce exactly 1 non-info finding.
+- [ ] **T10.2** `hreflang_reciprocity` site rule + approved expected.json addition.
+  *Done:* tests pass; live eval hits it on /about.
+- [ ] **T10.3** Action fix (uv tool install from action_path, inputs via env).
+  *Done:* YAML loads; grep shows no `${{ inputs.` inside any `run:` block;
+  `uv tool install .` then `rankguard --help` works from a temp directory outside the repo.
+- [ ] **T10.4** Rerun live eval. *Done:* recall 16/16, 0 FP, precision >= 90%,
+  recorded in PROGRESS.md. If precision is below 90%, diagnose the noisy
+  rule(s) in PROGRESS.md Questions; fix only in rule code.
+
+## Phase 11 - (A) HTML report
+- [ ] **T11.1** `report/html.py` + Jinja2 template + `--html` flag on diff and diff-snapshots.
+  *Done:* golden test, no-external-assets test, escaping test pass; open the
+  report generated for `noindex-added` and confirm via a parse test that
+  filters/search elements exist.
+- [ ] **T11.2** Action uploads the HTML report as an artifact and links it in the PR comment.
+  *Done:* YAML loads; README documents it.
+
+## Phase 12 - (B) Eval dashboard
+- [ ] **T12.1** eval.py appends to docs/eval-history.jsonl (backfill one entry
+  from the current run). *Done:* file has >= 1 valid line; test for the writer.
+- [ ] **T12.2** scripts/build_dashboard.py -> web/dashboard/index.html with SVG charts.
+  *Done:* tests pass; built file committed.
+
+## Phase 13 - (C) Playground
+- [ ] **T13.1** server/guard.py (URL + IP validation, redirect re-checks, limits)
+  with >= 25 test cases incl. 127.0.0.1, ::1, 10/8, 172.16/12, 192.168/16,
+  169.254.169.254, a hostname resolving to a private IP, redirect to private IP,
+  oversized response, too many pages. *Done:* tests pass.
+- [ ] **T13.2** FastAPI app + `rankguard serve`; /api/diff, /api/demo, /healthz,
+  static serving of web/. Rate limiting + concurrency cap.
+  *Done:* httpx TestClient tests for each endpoint incl. 429 and guard rejections;
+  secret-leak test with a dummy MISTRAL_API_KEY passes.
+- [ ] **T13.3** scripts/build_demo.py + committed web/demo/*.json for all 16 branches.
+  *Done:* 16 files; each loads and its findings match that branch's eval result.
+- [ ] **T13.4** web/playground/index.html frontend.
+  *Done:* with `RANKGUARD_ALLOW_PRIVATE=1 rankguard serve`, a scripted check
+  (httpx, no browser) gets 200 for /, /dashboard, /api/demo/noindex-added, and a
+  live /api/diff between two fixture servers returns the expected finding.
+- [ ] **T13.5** Dockerfile, .dockerignore, README deploy section.
+  *Done:* files exist; if `docker` is available run `docker build`, otherwise
+  note "docker not installed" in PROGRESS.md (not a blocker).
+
+## Final
+- [ ] **T14.1** pytest + ruff clean, README updated with screenshots-free
+  feature list for A/B/C, session summary at top of PROGRESS.md.

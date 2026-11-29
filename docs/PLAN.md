@@ -220,3 +220,127 @@ Stub only: `agent/root_cause.py` exposes `explain(finding, repo_path, diff_text)
    behind `-m live` so plain `pytest` needs no servers.
 
 Target: recall 100% on the 14 non-control branches, 0 false positives.
+
+---
+
+# Round 2 - Fixes + Frontend (approved 2026-11-30)
+
+## Phase 10 - Fixes from the overnight review
+
+### 10.1 Collapse cascading link findings (precision)
+Problem: eval precision is 39%. `internal_link_broken` emits one finding per
+*linking page*, so one bug yields many rows (broken-internal-link: 18 findings,
+status-code-regression: 8).
+- `internal_link_broken` emits ONE finding per broken *target* path.
+  `page_path` = the broken target (e.g. `/abuot`). `message` names the count;
+  new optional field `Finding.related_paths: list[str]` lists the linking pages.
+- If the target path already has a `status_code_changed` finding, do NOT emit
+  `internal_link_broken` for it; instead append the linking pages to that
+  finding's `related_paths` (post-processing step in diff_site, after all rules).
+- **Human-approved expectation change:** broken-internal-link's expected
+  finding moves from page_path `/` to `/abuot`. No other expected.json changes.
+- Report renderers show `related_paths` ("linked from 16 pages", collapsible).
+
+### 10.2 hreflang reciprocity (site-level)
+New site rule `hreflang_reciprocity`: for every head page A with alternate
+lang->B, if B exists on head and does not list A back (and it did on base),
+emit a warning on A. **Human-approved expectation change:** add
+`{rule_id: hreflang_reciprocity, page_path: /about, severity: warning}` to
+hreflang-return-missing's expected.json.
+
+### 10.3 Action works in other repos
+- Replace `uv sync` with `uv tool install "${{ github.action_path }}/.."`
+  (RankGuard installed from the action's own checkout) and call `rankguard`.
+- Pass every `inputs.*` into shell via `env:` variables, never inline `${{ }}`
+  inside `run:` scripts.
+- Upload `rankguard-report.html` (Phase 11) with actions/upload-artifact and
+  link the run's artifacts page from the PR comment.
+
+Target after Phase 10: recall 16/16 (one new expected finding), precision >= 90%,
+0 false positives.
+
+---
+
+## Phase 11 - (A) HTML report
+- `rankguard diff ... --html out.html` and `diff-snapshots ... --html`.
+- `report/html.py` + Jinja2 template in `report/templates/report.html.j2`.
+- ONE self-contained file: inline CSS + vanilla JS, no CDN, no external
+  fonts or images, works offline and as a CI artifact.
+- Content: header (base/head URLs, timestamp, verdict badge pass/warn/block),
+  counts per severity, findings grouped by severity then rule, each row:
+  rule, page, before -> after (word-level diff highlight for text fields),
+  message, clicks if traffic data, `related_paths` collapsible.
+  Client-side filters: severity checkboxes, rule dropdown, free-text search.
+  Light/dark via prefers-color-scheme.
+- `render_html(findings, meta) -> str` is pure; the playground reuses it.
+- Tests: golden file; assert the output contains no `src="http` / `href="http`
+  for assets (finding URLs inside text are fine); escaping test with a title
+  containing `<script>`.
+
+---
+
+## Phase 12 - (B) Eval dashboard
+- `scripts/eval.py` additionally appends one JSON line per run to
+  `docs/eval-history.jsonl`: timestamp, git sha, recall, precision, FP count,
+  per-branch {expected, hit, non_info_findings}, per-rule hit counts.
+- `scripts/build_dashboard.py` -> `web/dashboard/index.html` (static,
+  self-contained like the HTML report, no CDN):
+  summary cards (recall, precision, FP, branches), per-branch table
+  (hit/miss, noise = non_info_findings - expected), per-rule coverage table,
+  recall & precision over time as inline SVG line charts drawn from history.
+- Tests: build from a small sample history file; output is valid HTML,
+  contains every branch name, handles a single-run history.
+
+---
+
+## Phase 13 - (C) Playground web app
+A small web app: paste a production URL and a preview URL, get the RankGuard
+report. Plus a no-crawl demo mode on the fixture regressions.
+
+### Stack
+FastAPI + uvicorn, `rankguard serve [--host --port]`. Frontend is static HTML
++ vanilla JS in `web/playground/`, served by the same app. Report display
+reuses `render_html` (Phase 11) shown in a sandboxed iframe (`srcdoc`,
+`sandbox="allow-scripts"`). Dashboard (Phase 12) served at `/dashboard`.
+
+### API
+- `POST /api/diff` {base_url, head_url} -> {findings JSON, html}. Runs
+  snapshot+diff with playground limits (below). Optional `labels`.
+- `GET /api/demo` -> list of fixture regressions with descriptions.
+- `GET /api/demo/{slug}` -> precomputed result (no crawling).
+- `GET /healthz`.
+
+### Safety limits (mandatory - this server fetches user-supplied URLs)
+`server/guard.py`, unit-tested heavily:
+- Only http/https, ports 80/443 (any port allowed only when
+  `RANKGUARD_ALLOW_PRIVATE=1`, for local dev).
+- Resolve DNS and reject loopback, private, link-local (incl. 169.254.169.254),
+  multicast, reserved, IPv6 equivalents. Re-check on EVERY redirect hop and
+  pin the resolved IP for the request (no DNS-rebinding window).
+- Max 25 pages per side, max 2 MB per response, 10 s per request,
+  45 s total per job, no Playwright.
+- Rate limit: 5 diff jobs per IP per hour (in-memory), 2 concurrent jobs total.
+- base and head must share the same registrable domain OR one must be a
+  common preview host (*.vercel.app, *.netlify.app, *.pages.dev).
+- Errors are returned as clean JSON, never stack traces.
+
+### Demo data
+`scripts/build_demo.py`: using scripts/fixture.py, snapshot master and every
+regression branch, run diff, write `web/demo/<slug>.json` (findings + html +
+description). Committed, so demo mode works on any host with no crawling.
+
+### Frontend (`web/playground/index.html`)
+Two URL fields + "Compare" button; a "Try a demo regression" dropdown;
+loading state with elapsed seconds; result iframe; link to the dashboard;
+short explainer of what RankGuard checks. Self-contained, no CDN, responsive.
+
+### Mistral key
+Loaded server-side from `.env` (MISTRAL_API_KEY) via python-dotenv. Not used
+until Phase 6 lands; when present, `/healthz` reports `llm: available`.
+The key must never reach the browser or any response/log - add a test that
+runs the app with a dummy key and asserts it appears in no response body.
+
+### Deploy prep (human does the actual deploy)
+`Dockerfile` (python:3.12-slim, uv, `rankguard serve --host 0.0.0.0 --port $PORT`),
+`.dockerignore`, README "Deploy to Render" section. Target host: Render free
+web service (Vercel's function limits don't suit 45 s crawls).
