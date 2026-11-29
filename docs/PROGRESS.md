@@ -254,6 +254,28 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
   "N more in JSON" truncation footer, the no-findings message, and a
   custom `marker` argument. `uv run pytest` -> 156 passed, 1 skipped;
   lint/format clean.
+- **T4.3** done. Ran the live Done check first: `fixture.py up
+  noindex-added` then `rankguard diff --base http://localhost:3000 --head
+  http://localhost:3001` reported exactly `critical robots_meta_changed
+  /blog "Page marked noindex"` and exited 1; after `down` + `up
+  control-content-edit`, the same diff printed "No SEO regressions
+  detected." and exited 0. Wrote `action/action.yml` (composite: installs
+  uv, `uv sync`, runs `rankguard diff` with `--json`/`--md` output,
+  captures its exit code into a step output rather than letting the step
+  fail outright, posts/updates a PR comment via `gh api
+  .../issues/comments/<id> -X PATCH` if a prior comment starting with the
+  `<!-- rankguard -->` marker exists else `gh pr comment`, then a final
+  step re-raises RankGuard's exit code so the job still fails correctly)
+  and `.github/workflows/example.yml` (checks out base-sha and head into
+  separate dirs, builds+serves both fixtures/site copies on :3000/:3001,
+  runs the action — can't execute outside a real PR context, so it's
+  validated as YAML only). Hit the classic PyYAML gotcha where a bare
+  `on:` key parses as the boolean `True` under YAML 1.1 — quoted it as
+  `"on":` to keep it an actual string key. Added
+  `tests/test_action_yaml.py` to keep both files parseable and
+  structurally sane (required inputs, composite `using`, the `on:` key,
+  the `./head/action` step) going forward. `uv run pytest` -> 158 passed,
+  1 skipped; lint/format clean. Phase 4 is complete.
 
 ## Questions
 
