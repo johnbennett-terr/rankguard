@@ -31,7 +31,7 @@ Specs for every task are in docs/PLAN.md.
   *Done:* `npm run build` succeeds in fixtures/site.
 
 ## Phase 1 - Fixtures (PLAN 1a-1d)
-- [ ] **T1.1** Site content per PLAN 1a on master (SITE_URL constant, header nav,
+- [x] **T1.1** Site content per PLAN 1a on master (SITE_URL constant, header nav,
   4 products, 6 posts with Article JSON-LD, docs page, hreflang pair, /old-products redirect).
   *Done:* build succeeds; with `next start`, every route in the 1a table returns 200
   (redirect route returns 308/301) - verify with a small httpx script, not by eye.

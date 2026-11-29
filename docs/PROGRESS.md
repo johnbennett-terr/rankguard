@@ -26,6 +26,21 @@ One entry per session: date, tasks done, tasks blocked (with reason), questions 
 - **T0.3** done. `npm install` in fixtures/site, committed package-lock.json.
   `npm run build` succeeds (ran it already while building T1.1's new site
   content, see below).
+- **T1.1** done. Added `lib/site.js` (`SITE_URL = "https://fixture.rankguard.dev"`)
+  and routed every canonical/hreflang/sitemap/robots URL through it, replacing
+  all `example.com` references. Moved the primary nav into `app/layout.js` as
+  a shared `<header><nav aria-label="Main">` linking to every section (home,
+  products, blog, about, docs) on every page, kept the existing footer nav.
+  Added Widget C and Widget D. Expanded to 6 blog posts (350-800 words each,
+  verified by word count), switched the post JSON-LD from `BlogPosting` to
+  `Article` and added an `author` field. Added `/docs/getting-started` (~500
+  words). Added `/old-products` -> `/products` permanent redirect via
+  `next.config.js` (308). Added reciprocal `en`/`fr`/`x-default` hreflang
+  between `/about` and `/fr/about`. `npm run build` succeeds; started
+  `next start` on :3099 and verified all 1a routes return 200 (old-products
+  returns 308) with a one-off httpx script (not part of the committed tree —
+  the real verification script is scripts/fixture.py's `check`, coming in T1.5).
+  Killed the dev server afterward.
 
 ## Questions
 
