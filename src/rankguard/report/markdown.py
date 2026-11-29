@@ -29,6 +29,9 @@ def render(findings: list[Finding], marker: str = MARKER) -> str:
         "",
         f"**{len(findings)} finding(s):** {summary}",
         "",
+        "<details open>",
+        "<summary>Findings</summary>",
+        "",
         "| Severity | Rule | Page | Before -> After | Message |",
         "|---|---|---|---|---|",
     ]
@@ -39,6 +42,7 @@ def render(findings: list[Finding], marker: str = MARKER) -> str:
             f"| {finding.severity.value} | {finding.rule_id} | {finding.page_path} "
             f"| {before} -> {after} | {finding.message} |"
         )
+    lines += ["", "</details>"]
     if rest:
         lines.append("")
         lines.append(f"...{len(rest)} more in JSON.")

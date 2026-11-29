@@ -1,0 +1,26 @@
+[
+  {
+    "rule_id": "title_changed",
+    "page_path": "/",
+    "severity": "critical",
+    "message": "Title tag removed",
+    "before": "Acme Widgets",
+    "after": ""
+  },
+  {
+    "rule_id": "meta_description_changed",
+    "page_path": "/products/widget-a",
+    "severity": "warning",
+    "message": "Meta description removed",
+    "before": "A sturdy widget.",
+    "after": null
+  },
+  {
+    "rule_id": "title_changed",
+    "page_path": "/products/widget-c",
+    "severity": "info",
+    "message": "Title text changed",
+    "before": "Widget C",
+    "after": "Widget C Mini"
+  }
+]
