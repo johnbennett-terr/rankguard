@@ -24,5 +24,5 @@ Generated: 2026-11-29T21:31:03.663794+00:00
 ## Totals
 
 - Recall: 16/16 (100%)
-- Precision: 107%
+- Precision: 100%
 - False positives: 0

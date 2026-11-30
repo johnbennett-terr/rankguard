@@ -139,7 +139,10 @@ def run_eval() -> dict:
     total_non_info = sum(r["non_info_findings"] for r in branch_results)
     total_false_positives = sum(len(r["false_positives"]) for r in branch_results)
     recall = total_hit / total_expected if total_expected else 1.0
-    precision = total_hit / total_non_info if total_non_info else 1.0
+    # Precision counts every finding (info included) in the denominator, so an
+    # expected info-level hit (control-intended-title) cannot push it above 100%.
+    total_all = sum(r["all_findings"] for r in branch_results)
+    precision = total_hit / total_all if total_all else 1.0
 
     rule_hits: dict[str, int] = {}
     for r in branch_results:
