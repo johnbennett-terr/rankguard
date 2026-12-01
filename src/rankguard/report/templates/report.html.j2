@@ -83,6 +83,13 @@
   tr.sev-info td.rule-cell { color: var(--info); }
   del { background: rgba(180, 35, 24, 0.15); text-decoration: line-through; }
   ins { background: rgba(47, 158, 68, 0.18); text-decoration: none; }
+{%- if has_llm %}
+  .judge { display: block; margin-top: 0.3rem; font-size: 0.85rem; }
+  .judge-badge { display: inline-block; padding: 0 0.4rem; border-radius: 0.6rem; border: 1px solid currentColor; font-size: 0.75rem; margin-right: 0.3rem; }
+  .judge-downgrade .judge-badge { color: #2f7d32; }
+  .judge-escalate .judge-badge { color: #c62828; }
+  .judge-keep .judge-badge, .judge-na .judge-badge { color: #6b7280; }
+{%- endif %}
   details.related summary { cursor: pointer; color: var(--accent); font-size: 0.85rem; }
   .empty { color: var(--muted); font-style: italic; padding: 1rem 0; }
   .hidden-row { display: none; }
@@ -94,6 +101,8 @@
   <div class="meta">
     {% if meta.base_url or meta.head_url %}<div>{{ meta.base_url or "?" }} &rarr; {{ meta.head_url or "?" }}</div>{% endif %}
     {% if meta.generated_at %}<div>Generated: {{ meta.generated_at }}</div>{% endif %}
+    {%- if meta.llm_usage %}
+    <div>LLM: {{ meta.llm_usage.calls }} call(s), {{ meta.llm_usage.cache_hits }} cached, ~${{ "%.4f" | format(meta.llm_usage.cost_usd) }}</div>{% endif %}
   </div>
   <span class="badge badge-{{ verdict }}">{{ verdict }}</span>
   <div class="counts">
@@ -137,6 +146,9 @@
         <td>{{ row.diff_html | safe }}</td>
         <td>
           {{ row.message }}
+          {%- if row.judge %}
+          <span class="judge judge-{{ row.judge.kind }}"><span class="judge-badge">{{ row.judge.badge }}</span>{% if row.judge.rationale %}{{ row.judge.rationale }}{% endif %}{% if row.judge.keywords_lost %} <em>(lost: {{ row.judge.keywords_lost | join(", ") }})</em>{% endif %}</span>
+          {%- endif %}
           {% if row.related_paths %}
           <details class="related">
             <summary>{{ row.related_paths | length }} related page(s)</summary>

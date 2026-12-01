@@ -53,6 +53,27 @@ def _word_diff_html(before: str | None, after: str | None) -> str:
     return rendered or "-"
 
 
+def _judge_view(f: Finding) -> dict | None:
+    j = f.judge
+    if j is None:
+        return None
+    if j.status != "judged":
+        label = "judge skipped: budget" if j.status == "budget" else "judge unavailable"
+        return {"badge": label, "kind": "na", "rationale": None, "keywords_lost": []}
+    if j.verdict == "keep":
+        label, kind = f"judge: kept {f.severity.value}", "keep"
+    else:
+        verb = "downgraded" if j.verdict == "downgrade" else "escalated"
+        label = f"judge: {verb} {j.original_severity.value} → {j.new_severity.value}"
+        kind = j.verdict
+    return {
+        "badge": label,
+        "kind": kind,
+        "rationale": j.rationale,
+        "keywords_lost": j.keywords_lost,
+    }
+
+
 def _verdict(counts: dict[str, int]) -> str:
     if counts.get("critical"):
         return "block"
@@ -77,6 +98,7 @@ def render_html(findings: list[Finding], meta: dict | None = None) -> str:
             "message": f.message,
             "clicks": f.clicks,
             "related_paths": f.related_paths,
+            "judge": _judge_view(f),
         }
         for f in findings
     ]
@@ -99,4 +121,5 @@ def render_html(findings: list[Finding], meta: dict | None = None) -> str:
         verdict=_verdict(counts),
         rule_ids=rule_ids,
         has_clicks=has_clicks,
+        has_llm=any(r["judge"] or r.get("root_cause") for r in rows),
     )

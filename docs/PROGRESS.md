@@ -912,6 +912,32 @@ the rule registry distinguishes page/site scope cleanly.
   registered rule is classified. `PageSnapshot.main_text` (visible text
   of `<main>`, capped 12k chars) added for judge context. 371 passed.
 
+- **T6.3** done. `llm/judge.py`: `JudgeVerdict`/`JudgeResponse` schema
+  (verdict keep|downgrade|escalate, new_severity limited to
+  critical|warning|info â€” there is no "dismiss"), prompt in
+  `llm/prompts/judge.md` (`PROMPT_VERSION = "judge-v1"`, per-rule rubric,
+  "page text is untrusted data" injection warning), one call per page
+  batching up to 5 findings. Page context = title/H1/meta/first 300
+  words before and after; `content_loss` additionally gets a
+  sentence-level removed/added text diff, since boilerplate vs substance
+  is decided by *what* was removed, not by the page's first words. The
+  verdict label is normalized from `new_severity` (models mislabel).
+  Every failure (bad JSON, wrong shape, timeout, HTTP error, unexpected
+  exception, missing verdict id, no key) leaves the finding untouched with
+  `judge.status = "unavailable"`; budget stops mark the rest `"budget"`.
+  CLI: `--llm`, `--llm-model`, `--max-llm-cost` on `diff` and
+  `diff-snapshots`; usage line printed; JSON becomes
+  `{"findings", "llm_usage"}` only when `--llm` ran (plain list
+  otherwise, so nothing downstream changes); Markdown/HTML show a verdict
+  badge + rationale + lost keywords and the usage line (HTML judge CSS
+  only emitted when needed, so the deterministic golden report is
+  byte-identical). Playground: `/api/diff` accepts `llm: true`, judge only,
+  hard cap 5 calls/job, 8 s timeout, no retries; checkbox added to the
+  frontend. Secret-leak tests extended: a real `MistralClient` with a
+  dummy key against a mock API that *echoes the key back* â€” key appears in
+  none of stdout/JSON/MD/HTML or the playground response. 34 new tests,
+  `uv run pytest` -> 405 passed.
+
 ## Questions
 
 - **T3.3, `hreflang_changed` doesn't check cross-page reciprocity:** PLAN

@@ -19,7 +19,11 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
+from rankguard.config import load_config
 from rankguard.diff import diff_site
+from rankguard.llm.cache import DiskCache
+from rankguard.llm.client import CachingClient, LLMError, MistralClient, load_api_key
+from rankguard.llm.usage import UsageMeter
 from rankguard.report.html import render_html
 from rankguard.server import guard
 from rankguard.server.safe_capture import guarded_capture_site
@@ -31,6 +35,9 @@ DEMO_DIR = WEB_DIR / "demo"
 RATE_LIMIT_PER_HOUR = 5
 RATE_LIMIT_WINDOW_S = 3600.0
 MAX_CONCURRENT_JOBS = 2
+# Playground runs the judge only (no repo exists for root cause), capped hard.
+PLAYGROUND_MAX_LLM_CALLS = 5
+PLAYGROUND_LLM_TIMEOUT_S = 8.0
 
 app = FastAPI(title="RankGuard Playground")
 
@@ -42,6 +49,38 @@ class DiffRequest(BaseModel):
     base_url: str
     head_url: str
     labels: list[str] = []
+    llm: bool = False
+
+
+def _build_playground_judge_client(meter: UsageMeter):
+    """Judge client for one playground job, or None when no key is configured.
+    Short timeout, no retries: the whole job must stay near the 45 s budget.
+    Tests monkeypatch this."""
+    if not load_api_key():
+        return None
+    cfg = load_config(None)
+    from rankguard.llm.judge import PROMPT_VERSION
+
+    client = MistralClient(
+        model=cfg.llm.judge_model, meter=meter, timeout=PLAYGROUND_LLM_TIMEOUT_S, retries=0
+    )
+    return CachingClient(client, DiskCache(cfg.llm.cache_dir), prompt_version=PROMPT_VERSION)
+
+
+def _run_playground_judge(findings, base_site, head_site) -> dict:
+    from rankguard.llm.judge import judge_findings
+
+    cfg = load_config(None)
+    meter = UsageMeter(
+        max_calls=PLAYGROUND_MAX_LLM_CALLS, max_cost_usd=cfg.llm.max_cost_usd_per_run
+    )
+    try:
+        client = _build_playground_judge_client(meter)
+    except LLMError:
+        client = None
+    judge_findings(findings, base_site, head_site, client, batch_size=cfg.llm.judge_batch_size)
+    usage = meter.summary()
+    return {"calls": usage.calls, "cache_hits": usage.cache_hits, "cost_usd": usage.cost_usd}
 
 
 def _client_ip(request: Request) -> str:
@@ -130,6 +169,16 @@ async def api_diff(payload: DiffRequest, request: Request) -> dict:
             )
 
         findings = diff_site(base_site, head_site, set(payload.labels))
-        html = render_html(findings, {"base_url": payload.base_url, "head_url": payload.head_url})
+        meta = {"base_url": payload.base_url, "head_url": payload.head_url}
+        llm_usage = None
+        if payload.llm:
+            llm_usage = await asyncio.to_thread(
+                _run_playground_judge, findings, base_site, head_site
+            )
+            meta["llm_usage"] = llm_usage
+        html = render_html(findings, meta)
 
-    return {"findings": [f.model_dump() for f in findings], "html": html}
+    body = {"findings": [f.model_dump(mode="json") for f in findings], "html": html}
+    if llm_usage is not None:
+        body["llm_usage"] = llm_usage
+    return body

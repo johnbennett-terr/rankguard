@@ -32,6 +32,7 @@
     padding: 1.25rem; margin-bottom: 1.5rem;
   }
   label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem; }
+  label.llm-toggle { display: flex; gap: 0.4rem; align-items: center; margin: 0.6rem 0; }
   input[type="url"], select {
     width: 100%; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: 6px;
     background: var(--bg); color: var(--fg); font-size: 0.95rem; margin-bottom: 0.9rem;
@@ -79,6 +80,7 @@
         <input type="url" id="head-url" placeholder="https://preview.example.com/">
       </div>
     </div>
+    <label class="llm-toggle"><input type="checkbox" id="llm-judge"> Ask the LLM judge to re-rate ambiguous findings (title/meta/content changes; max 5 calls, server-side key)</label>
     <button id="compare-btn">Compare</button>
 
     <div class="demo-row">
@@ -171,7 +173,11 @@
     fetch("/api/diff", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ base_url: baseUrl, head_url: headUrl }),
+      body: JSON.stringify({
+        base_url: baseUrl,
+        head_url: headUrl,
+        llm: document.getElementById("llm-judge").checked,
+      }),
     })
       .then(function (r) {
         return r.json().then(function (data) {

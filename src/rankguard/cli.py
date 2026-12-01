@@ -16,6 +16,8 @@ from rankguard.config import load_config, should_fail
 from rankguard.diff import diff_site
 from rankguard.impact import adjust as apply_traffic_impact
 from rankguard.impact import load_traffic
+from rankguard.llm.client import LLMClient, LLMError, make_client
+from rankguard.llm.usage import UsageMeter
 from rankguard.models import Finding, SiteSnapshot
 from rankguard.report.html import render_html
 from rankguard.report.markdown import render as render_markdown
@@ -50,6 +52,11 @@ def _print_table(findings: list[Finding]) -> None:
     console.print(table)
 
 
+def _build_llm_client(model: str, meter: UsageMeter, cache_dir: str, prompt_version: str):
+    """Real Mistral client behind the disk cache. Tests monkeypatch this."""
+    return make_client(model, meter, cache_dir=cache_dir, prompt_version=prompt_version)
+
+
 def _write_outputs(
     findings: list[Finding],
     json_out: Path | None,
@@ -57,12 +64,17 @@ def _write_outputs(
     html_out: Path | None,
     meta: dict,
 ) -> None:
+    """JSON stays a plain list of findings unless the LLM layer ran; then it
+    is {"findings": [...], "llm_usage": {...}}."""
     if json_out:
-        json_out.write_text(
-            json.dumps([f.model_dump() for f in findings], indent=2), encoding="utf-8"
-        )
+        payload: list | dict = [f.model_dump(mode="json") for f in findings]
+        if meta.get("llm_usage") is not None:
+            payload = {"findings": payload, "llm_usage": meta["llm_usage"]}
+        json_out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     if md_out:
-        md_out.write_text(render_markdown(findings), encoding="utf-8")
+        md_out.write_text(
+            render_markdown(findings, llm_usage=meta.get("llm_usage")), encoding="utf-8"
+        )
     if html_out:
         html_out.write_text(render_html(findings, meta), encoding="utf-8")
 
@@ -77,6 +89,9 @@ def _run_diff(
     fail_on: str | None,
     traffic_path: Path | None = None,
     html_out: Path | None = None,
+    llm: bool = False,
+    llm_model: str | None = None,
+    max_llm_cost: float | None = None,
 ) -> int:
     cfg = load_config(config_path)
     findings = diff_site(base_site, head_site, labels)
@@ -88,16 +103,48 @@ def _run_diff(
             findings, traffic, cfg.low_traffic_clicks, cfg.high_traffic_clicks
         )
 
-    _print_table(findings)
     meta = {
         "base_url": base_site.base_url,
         "head_url": head_site.base_url,
         "generated_at": datetime.now(UTC).isoformat(),
     }
+
+    if llm:
+        meter = UsageMeter(
+            max_calls=cfg.llm.max_calls_per_run,
+            max_cost_usd=max_llm_cost if max_llm_cost is not None else cfg.llm.max_cost_usd_per_run,
+        )
+        findings = _run_judge(findings, base_site, head_site, cfg, meter, llm_model)
+        meta["llm_usage"] = meter.summary().model_dump()
+        console.print(meter.summary().line())
+
+    _print_table(findings)
     _write_outputs(findings, json_out, md_out, html_out, meta)
 
     effective_fail_on = fail_on or cfg.fail_on
     return 1 if should_fail(findings, effective_fail_on) else 0
+
+
+def _run_judge(
+    findings: list[Finding],
+    base_site: SiteSnapshot,
+    head_site: SiteSnapshot,
+    cfg,
+    meter: UsageMeter,
+    llm_model: str | None,
+) -> list[Finding]:
+    from rankguard.llm.judge import PROMPT_VERSION, judge_findings
+
+    model = llm_model or cfg.llm.judge_model
+    client: LLMClient | None
+    try:
+        client = _build_llm_client(model, meter, cfg.llm.cache_dir, PROMPT_VERSION)
+    except LLMError as exc:
+        console.print(f"[yellow]--llm: judge disabled ({exc.reason}); rules-only output.[/yellow]")
+        client = None
+    return judge_findings(
+        findings, base_site, head_site, client, batch_size=cfg.llm.judge_batch_size
+    )
 
 
 @app.command()
@@ -134,6 +181,15 @@ def diff(
     traffic: Path | None = typer.Option(
         None, "--traffic", help="Path to a path,clicks,impressions CSV for impact weighting"
     ),
+    llm: bool = typer.Option(
+        False, "--llm", help="Let the LLM judge re-rate ambiguous findings (needs MISTRAL_API_KEY)"
+    ),
+    llm_model: str | None = typer.Option(
+        None, "--llm-model", help="Override the judge model from rankguard.yml"
+    ),
+    max_llm_cost: float | None = typer.Option(
+        None, "--max-llm-cost", help="Per-run LLM budget in USD (default from rankguard.yml)"
+    ),
 ) -> None:
     """Snapshot BASE and HEAD, diff them, and report SEO regressions."""
     base_site = asyncio.run(capture_site(base))
@@ -148,6 +204,9 @@ def diff(
         fail_on,
         traffic,
         html_out,
+        llm=llm,
+        llm_model=llm_model,
+        max_llm_cost=max_llm_cost,
     )
     raise typer.Exit(code=exit_code)
 
@@ -169,6 +228,15 @@ def diff_snapshots(
     traffic: Path | None = typer.Option(
         None, "--traffic", help="Path to a path,clicks,impressions CSV for impact weighting"
     ),
+    llm: bool = typer.Option(
+        False, "--llm", help="Let the LLM judge re-rate ambiguous findings (needs MISTRAL_API_KEY)"
+    ),
+    llm_model: str | None = typer.Option(
+        None, "--llm-model", help="Override the judge model from rankguard.yml"
+    ),
+    max_llm_cost: float | None = typer.Option(
+        None, "--max-llm-cost", help="Per-run LLM budget in USD (default from rankguard.yml)"
+    ),
 ) -> None:
     """Diff two already-captured SiteSnapshot JSON files (offline, no network)."""
     base_site = SiteSnapshot.model_validate_json(base_file.read_text(encoding="utf-8"))
@@ -183,6 +251,9 @@ def diff_snapshots(
         fail_on,
         traffic,
         html_out,
+        llm=llm,
+        llm_model=llm_model,
+        max_llm_cost=max_llm_cost,
     )
     raise typer.Exit(code=exit_code)
 

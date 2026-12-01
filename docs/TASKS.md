@@ -178,7 +178,7 @@ Extra rules for this round:
   *Done:* unit tests pass with FakeClient; one `-m llm` smoke test makes a single real call to each model and prints token usage.
 - [x] **T6.2** `Finding.judgeable` + rules mark candidates + guardrail test.
   *Done:* test proves non-judgeable rule findings never reach the judge.
-- [ ] **T6.3** Judge prompt, JudgeVerdict schema, `--llm` integration, report rendering.
+- [x] **T6.3** Judge prompt, JudgeVerdict schema, `--llm` integration, report rendering.
   *Done:* FakeClient tests for keep/downgrade/escalate and every failure path (bad JSON, timeout, budget).
 - [ ] **T6.4** 6 judge fixture branches + expected.json with `expected_after_judge`.
   *Done:* each branch is one commit; schema test updated; deterministic eval still 16/16 on the original branches.
