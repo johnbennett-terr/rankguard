@@ -1,0 +1,35 @@
+{
+  "regression": "judge-title-reworded",
+  "branch": "regression/judge-title-reworded",
+  "description": "Widget A's <title> is rewritten from 'Widget A' to 'Widget A: The Durable Widget for Every Day'. The product name and search intent are intact, so the judge should downgrade the rule's warning to info.",
+  "labels": [],
+  "expected_findings": [
+    {
+      "rule_id": "title_changed",
+      "page_path": "/products/widget-a",
+      "severity": "warning",
+      "before": "Widget A | Acme Widgets",
+      "after": "Widget A: The Durable Widget for Every Day | Acme Widgets",
+      "message": "Title text changed"
+    }
+  ],
+  "expected_after_judge": [
+    {
+      "rule_id": "title_changed",
+      "page_path": "/products/widget-a",
+      "severity": [
+        "info"
+      ]
+    }
+  ],
+  "culprit_files": [
+    "fixtures/site/app/products/[slug]/page.js",
+    "fixtures/site/lib/data.js"
+  ],
+  "must_not_flag": [
+    "/products/widget-b",
+    "/products/widget-c",
+    "/products/widget-d",
+    "/about"
+  ]
+}

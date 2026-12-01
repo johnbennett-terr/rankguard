@@ -84,6 +84,31 @@ def test_expected_json_is_well_formed(regression_dir: Path):
         assert finding["severity"] in ("critical", "warning", "info")
         assert finding["message"]
 
+    # Phase 6 judge benchmark branches: post-judge expectations, each
+    # pointing at one of the branch's own deterministic findings.
+    if slug.startswith("judge-"):
+        after = expected.get("expected_after_judge")
+        assert isinstance(after, list) and after, f"{slug} needs expected_after_judge"
+        deterministic = {(f["rule_id"], f["page_path"]) for f in expected["expected_findings"]}
+        for item in after:
+            assert (item["rule_id"], item["page_path"]) in deterministic
+            assert isinstance(item["severity"], list) and item["severity"]
+            assert set(item["severity"]) <= {"critical", "warning", "info"}
+    else:
+        assert "expected_after_judge" not in expected
+
+
+def test_judge_benchmark_has_the_six_spec_branches():
+    judge_slugs = {p.name for p in _regression_dirs() if p.name.startswith("judge-")}
+    assert judge_slugs == {
+        "judge-title-reworded",
+        "judge-title-keyword-lost",
+        "judge-meta-rewrite-ok",
+        "judge-meta-wrong-product",
+        "judge-content-boilerplate-trim",
+        "judge-content-substance-cut",
+    }
+
 
 @pytest.mark.parametrize("regression_dir", _regression_dirs(), ids=lambda p: p.name)
 def test_culprit_files_match_branch_commit(regression_dir: Path):

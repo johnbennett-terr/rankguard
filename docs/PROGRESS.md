@@ -963,6 +963,26 @@ the rule registry distinguishes page/site scope cleanly.
   that stale server. Stopped it with `fixture.py down`, and
   `fixture.start_server` now refuses to start on a busy port.
 
+- **T6.4** done. Six `regression/judge-*` branches, each one commit on
+  master (culprit_files = the commit's files, test-verified):
+  title-reworded / title-keyword-lost (product `seoTitle` via data.js +
+  page.js, keeping the H1), meta-rewrite-ok / meta-wrong-product (Widget
+  C rephrased; Widget D given Widget A's description), content-boilerplate-
+  trim / content-substance-cut. The boilerplate case needed a baseline
+  change: master's shipping post now carries a promo banner + newsletter
+  block, twice each (278 words), committed as its own T6.4 baseline
+  commit; all 16 existing branches were rebased onto it with no conflicts
+  and are still one commit each. The substance cut removes the weekly,
+  monthly and six-month steps (~38% drop). expected.json gains
+  `expected_after_judge` (list of acceptable severities); the schema test
+  requires it on judge-* branches only and checks it points at one of the
+  branch's own deterministic findings. eval.py now saves every snapshot to
+  `.work/snapshots/` (so the LLM evals run offline) and reports the
+  original 16 separately. **Live deterministic eval: 22/22 recall
+  (original 16: 16/16), 0 false positives, 100% precision.** web/demo
+  rebuilt offline from those snapshots (22 files, baseline root causes
+  attached; the demo-count test now expects one file per branch = 22).
+
 ## Questions
 
 - **T3.3, `hreflang_changed` doesn't check cross-page reciprocity:** PLAN

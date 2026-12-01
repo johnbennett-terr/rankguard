@@ -1,0 +1,35 @@
+{
+  "regression": "judge-content-boilerplate-trim",
+  "branch": "regression/judge-content-boilerplate-trim",
+  "description": "The shipping post loses ~40% of its words, all of them the promo banner and newsletter block that appeared twice each. The policy content is intact, so the judge should downgrade the content_loss warning to info.",
+  "labels": [],
+  "expected_findings": [
+    {
+      "rule_id": "content_loss",
+      "page_path": "/blog/shipping-and-returns-explained",
+      "severity": "warning",
+      "before": "~695 words",
+      "after": "~417 words",
+      "message": "Raw word count dropped more than 30%"
+    }
+  ],
+  "expected_after_judge": [
+    {
+      "rule_id": "content_loss",
+      "page_path": "/blog/shipping-and-returns-explained",
+      "severity": [
+        "info"
+      ]
+    }
+  ],
+  "culprit_files": [
+    "fixtures/site/lib/data.js"
+  ],
+  "must_not_flag": [
+    "/blog/hello-world",
+    "/blog/choosing-the-right-widget",
+    "/blog/widget-maintenance-schedule",
+    "/blog/customer-spotlight-cabinetry-shop",
+    "/about"
+  ]
+}

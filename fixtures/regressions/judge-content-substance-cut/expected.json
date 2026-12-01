@@ -1,0 +1,36 @@
+{
+  "regression": "judge-content-substance-cut",
+  "branch": "regression/judge-content-substance-cut",
+  "description": "The maintenance-schedule post loses ~38% of its words: the weekly, monthly and six-month steps, i.e. the how-to the title promises. The judge should keep the warning or escalate to critical.",
+  "labels": [],
+  "expected_findings": [
+    {
+      "rule_id": "content_loss",
+      "page_path": "/blog/widget-maintenance-schedule",
+      "severity": "warning",
+      "before": "~443 words",
+      "after": "~274 words",
+      "message": "Raw word count dropped more than 30%"
+    }
+  ],
+  "expected_after_judge": [
+    {
+      "rule_id": "content_loss",
+      "page_path": "/blog/widget-maintenance-schedule",
+      "severity": [
+        "warning",
+        "critical"
+      ]
+    }
+  ],
+  "culprit_files": [
+    "fixtures/site/lib/data.js"
+  ],
+  "must_not_flag": [
+    "/blog/hello-world",
+    "/blog/choosing-the-right-widget",
+    "/blog/shipping-and-returns-explained",
+    "/blog/customer-spotlight-cabinetry-shop",
+    "/about"
+  ]
+}

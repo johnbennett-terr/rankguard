@@ -1,0 +1,35 @@
+{
+  "regression": "judge-title-keyword-lost",
+  "branch": "regression/judge-title-keyword-lost",
+  "description": "Widget B's <title> becomes 'Shop Now': the product name, the page's primary keyword, is gone. The judge should escalate the rule's warning to critical.",
+  "labels": [],
+  "expected_findings": [
+    {
+      "rule_id": "title_changed",
+      "page_path": "/products/widget-b",
+      "severity": "warning",
+      "before": "Widget B | Acme Widgets",
+      "after": "Shop Now | Acme Widgets",
+      "message": "Title text changed"
+    }
+  ],
+  "expected_after_judge": [
+    {
+      "rule_id": "title_changed",
+      "page_path": "/products/widget-b",
+      "severity": [
+        "critical"
+      ]
+    }
+  ],
+  "culprit_files": [
+    "fixtures/site/app/products/[slug]/page.js",
+    "fixtures/site/lib/data.js"
+  ],
+  "must_not_flag": [
+    "/products/widget-a",
+    "/products/widget-c",
+    "/products/widget-d",
+    "/about"
+  ]
+}

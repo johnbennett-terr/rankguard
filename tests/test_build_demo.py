@@ -26,8 +26,9 @@ def _known_slugs() -> list[str]:
     return sorted(p.name for p in REGRESSIONS_DIR.iterdir() if p.is_dir())
 
 
-def test_sixteen_demo_files_exist():
-    assert len(_demo_files()) == 16
+def test_one_demo_file_per_fixture_branch():
+    # 16 original branches + 6 Phase 6 judge branches (Round 3)
+    assert len(_demo_files()) == len(_known_slugs()) == 22
 
 
 @pytest.mark.parametrize("slug", _known_slugs())

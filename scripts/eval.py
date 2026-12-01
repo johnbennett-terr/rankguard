@@ -34,6 +34,7 @@ FIXTURE_PATHS = REPO_ROOT / "fixtures" / "paths.txt"
 RESULTS_MD = REPO_ROOT / "docs" / "eval-results.md"
 RESULTS_JSON = REPO_ROOT / ".work" / "eval.json"
 HISTORY_JSONL = REPO_ROOT / "docs" / "eval-history.jsonl"
+SNAPSHOT_DIR = REPO_ROOT / ".work" / "snapshots"
 
 BASE_PORT = 3000
 HEAD_PORT = 3001
@@ -114,6 +115,7 @@ def run_eval() -> dict:
         # alone would never discover it on either side.
         base_url = f"http://localhost:{BASE_PORT}"
         base_site = asyncio.run(capture_site(base_url, paths_file=FIXTURE_PATHS))
+        _save_snapshot("master", base_site)
         extra_paths_file = _write_extra_paths_file(set(base_site.pages))
 
         branch_results = []
@@ -126,6 +128,7 @@ def run_eval() -> dict:
                 if not fixture_lib.wait_for_http_200(f"{head_url}/", SERVER_TIMEOUT):
                     raise SystemExit(f"{slug} server never came up")
                 head_site = asyncio.run(capture_site(head_url, paths_file=extra_paths_file))
+                _save_snapshot(slug, head_site)
                 findings = diff_site(base_site, head_site, set(expected.get("labels", [])))
             finally:
                 fixture_lib.kill_pid(head_proc.pid)
@@ -134,6 +137,21 @@ def run_eval() -> dict:
     finally:
         fixture_lib.kill_pid(base_proc.pid)
 
+    return summarize(branch_results)
+
+
+def _save_snapshot(slug: str, site) -> None:
+    """Keep every captured SiteSnapshot so the judge/agent evals can rerun
+    offline (`--from-snapshots`) without rebuilding or serving anything."""
+    SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    (SNAPSHOT_DIR / f"{slug}.json").write_text(site.model_dump_json(), encoding="utf-8")
+
+
+def is_judge_branch(slug: str) -> bool:
+    return slug.startswith("judge-")
+
+
+def _summary(branch_results: list[dict]) -> dict:
     total_expected = sum(r["expected_total"] for r in branch_results)
     total_hit = sum(r["hit"] for r in branch_results)
     total_non_info = sum(r["non_info_findings"] for r in branch_results)
@@ -143,23 +161,31 @@ def run_eval() -> dict:
     # expected info-level hit (control-intended-title) cannot push it above 100%.
     total_all = sum(r["all_findings"] for r in branch_results)
     precision = total_hit / total_all if total_all else 1.0
+    return {
+        "branches": len(branch_results),
+        "total_expected": total_expected,
+        "total_hit": total_hit,
+        "total_non_info_findings": total_non_info,
+        "recall": recall,
+        "precision": precision,
+        "total_false_positives": total_false_positives,
+    }
 
+
+def summarize(branch_results: list[dict]) -> dict:
+    """Overall summary plus the original 16 branches on their own (the
+    Phase 6 judge branches are scored deterministically too, but the
+    "recall stays 16/16" guardrail is about the originals)."""
     rule_hits: dict[str, int] = {}
     for r in branch_results:
         for rule_id in r["hit_rule_ids"]:
             rule_hits[rule_id] = rule_hits.get(rule_id, 0) + 1
-
+    originals = [r for r in branch_results if not is_judge_branch(r["regression"])]
     return {
         "branches": branch_results,
         "rule_hits": rule_hits,
-        "summary": {
-            "total_expected": total_expected,
-            "total_hit": total_hit,
-            "total_non_info_findings": total_non_info,
-            "recall": recall,
-            "precision": precision,
-            "total_false_positives": total_false_positives,
-        },
+        "summary": _summary(branch_results),
+        "summary_original": _summary(originals),
     }
 
 
@@ -228,6 +254,13 @@ def render_markdown(results: dict, generated_at: str) -> str:
         f"- Precision: {s['precision']:.0%}",
         f"- False positives: {s['total_false_positives']}",
     ]
+    o = results.get("summary_original")
+    if o and o["branches"] != s.get("branches"):
+        lines += [
+            f"- Original {o['branches']} branches only: recall "
+            f"{o['total_hit']}/{o['total_expected']} ({o['recall']:.0%}), "
+            f"precision {o['precision']:.0%}, false positives {o['total_false_positives']}",
+        ]
 
     missed_branches = [r for r in results["branches"] if r["missed"]]
     if missed_branches:
@@ -256,6 +289,9 @@ def main() -> int:
     RESULTS_JSON.write_text(json.dumps(results, indent=2), encoding="utf-8")
 
     RESULTS_MD.write_text(render_markdown(results, generated_at), encoding="utf-8")
+    import eval_llm  # scripts/eval_llm.py: re-append the Phase 6-7 sections
+
+    eval_llm.render_into_results_md(RESULTS_MD)
 
     history_entry = build_history_entry(results, generated_at, _git_sha())
     append_history(history_entry)

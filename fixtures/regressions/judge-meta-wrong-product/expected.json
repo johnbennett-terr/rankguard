@@ -1,0 +1,34 @@
+{
+  "regression": "judge-meta-wrong-product",
+  "branch": "regression/judge-meta-wrong-product",
+  "description": "Widget D's description (industrial, high-cycle) is replaced by Widget A's (all-purpose, everyday) - a copy-paste error that now misdescribes the product and duplicates another page's snippet. The judge should escalate info to warning or critical.",
+  "labels": [],
+  "expected_findings": [
+    {
+      "rule_id": "meta_description_changed",
+      "page_path": "/products/widget-d",
+      "severity": "info",
+      "before": "An industrial widget rated for continuous, high-cycle use.",
+      "after": "A sturdy, all-purpose widget for everyday tasks.",
+      "message": "Meta description changed"
+    }
+  ],
+  "expected_after_judge": [
+    {
+      "rule_id": "meta_description_changed",
+      "page_path": "/products/widget-d",
+      "severity": [
+        "warning",
+        "critical"
+      ]
+    }
+  ],
+  "culprit_files": [
+    "fixtures/site/lib/data.js"
+  ],
+  "must_not_flag": [
+    "/products/widget-b",
+    "/products/widget-c",
+    "/about"
+  ]
+}
