@@ -20,7 +20,7 @@ export const products = {
   "widget-d": {
     slug: "widget-d",
     name: "Widget D",
-    description: "An industrial widget rated for continuous, high-cycle use.",
+    description: "A sturdy, all-purpose widget for everyday tasks.",
     price: "59.99",
   },
 };
