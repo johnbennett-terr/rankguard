@@ -46,6 +46,22 @@ def test_full_page_fields():
     # nav (4 words) + h1 (2 words) + body paragraph (12 words); script/style
     # text ("tracking pixel noise", "color: black") must not be counted.
     assert page.word_count_raw == 18
+    # main_text: <main> only (nav excluded), scripts/styles excluded
+    assert page.main_text is not None
+    assert page.main_text.startswith("Widget A")
+    assert len(page.main_text.split()) == 14
+    assert "tracking" not in page.main_text
+
+
+def test_main_text_falls_back_to_body_without_main():
+    page = parse_page(
+        "<html><body><p>Hello there world</p><script>x()</script></body></html>",
+        headers={},
+        status=200,
+        url="https://fixture.rankguard.dev/",
+        known_hosts=KNOWN_HOSTS,
+    )
+    assert page.main_text == "Hello there world"
 
 
 def test_missing_fields_are_none_not_crashes():

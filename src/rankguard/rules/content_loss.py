@@ -1,6 +1,10 @@
-"""content_loss: raw word count drops >50% (critical if >70%); or, when
+"""content_loss: raw word count drops >30% (warning; critical if >70%); or, when
 rendered data exists, the raw count is much lower than the rendered count
 (a sign the content only appears after client-side JS runs).
+
+Drops in the ambiguous 30-70% band are `judgeable`: losing 40% of a post
+can be harmless boilerplate or the article's substance, which only a
+semantic judge can tell apart. >70% and the rendered-vs-raw case are facts.
 """
 
 from __future__ import annotations
@@ -9,6 +13,7 @@ from rankguard.models import DiffContext, Finding, PageSnapshot, Severity
 
 RULE_ID = "content_loss"
 
+_AMBIGUOUS_THRESHOLD = 0.3
 _WARNING_THRESHOLD = 0.5
 _CRITICAL_THRESHOLD = 0.7
 
@@ -18,9 +23,14 @@ def check(before: PageSnapshot, after: PageSnapshot, ctx: DiffContext) -> list[F
 
     if before_count > 0:
         drop_ratio = (before_count - after_count) / before_count
-        if drop_ratio > _WARNING_THRESHOLD:
+        if drop_ratio > _AMBIGUOUS_THRESHOLD:
             severity = Severity.CRITICAL if drop_ratio > _CRITICAL_THRESHOLD else Severity.WARNING
-            pct = 70 if severity == Severity.CRITICAL else 50
+            if severity == Severity.CRITICAL:
+                pct = 70
+            elif drop_ratio > _WARNING_THRESHOLD:
+                pct = 50
+            else:
+                pct = 30
             return [
                 Finding(
                     rule_id=RULE_ID,
@@ -29,6 +39,7 @@ def check(before: PageSnapshot, after: PageSnapshot, ctx: DiffContext) -> list[F
                     before=f"{before_count} words",
                     after=f"{after_count} words",
                     message=f"Raw word count dropped more than {pct}%",
+                    judgeable=severity != Severity.CRITICAL,
                 )
             ]
 

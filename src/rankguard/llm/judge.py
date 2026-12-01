@@ -1,15 +1,29 @@
-"""Semantic judgment over deterministic findings. Only invoked with --llm (Phase 6).
+"""Phase 6 semantic judge.
 
-Stub: returns the finding unchanged. Real implementation (Mistral-backed)
-is designed interactively with the human, per claude.md — not part of the
-overnight run. No LLM API is called from this module yet.
+Rules report facts. A few facts are ambiguous ("the title text changed")
+and only meaning can decide their severity; rules mark those findings
+`judgeable`. This module sends ONLY those to an LLM.
+
+Guardrail (enforced in code, not in the prompt): a finding reaches the
+LLM only if `finding.judgeable` is True AND its rule is in
+JUDGEABLE_RULES. A rule that wrongly set `judgeable` on, say, a noindex
+finding still could not get it judged.
 """
 
 from __future__ import annotations
 
-from rankguard.models import Finding, PageSnapshot
+from rankguard.models import Finding
+
+# Rules whose findings may be judged (when the rule marked the finding).
+JUDGEABLE_RULES: frozenset[str] = frozenset(
+    {"title_changed", "meta_description_changed", "heading_changed", "content_loss"}
+)
 
 
-def judge(finding: Finding, before_page: PageSnapshot, after_page: PageSnapshot) -> Finding | None:
-    """Stub for Phase 6: returns `finding` unchanged, never calls an LLM."""
-    return finding
+def is_judgeable(finding: Finding) -> bool:
+    return finding.judgeable and finding.rule_id in JUDGEABLE_RULES
+
+
+def select_for_judge(findings: list[Finding]) -> list[Finding]:
+    """The only findings the judge may ever see."""
+    return [f for f in findings if is_judgeable(f)]

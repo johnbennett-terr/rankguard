@@ -1,4 +1,9 @@
-"""title_changed: title removed/emptied -> critical; text changed -> warning."""
+"""title_changed: title removed/emptied -> critical; text changed -> warning.
+
+A text change (both sides non-empty) is `judgeable`: whether a reworded
+title still targets the same query is a semantic question for the judge.
+A removal is a fact and is never judged.
+"""
 
 from __future__ import annotations
 
@@ -17,6 +22,7 @@ def check(before: PageSnapshot, after: PageSnapshot, ctx: DiffContext) -> list[F
         severity, message = Severity.CRITICAL, "Title tag removed"
     else:
         severity, message = Severity.WARNING, "Title text changed"
+    judgeable = bool(before_title and after_title)
 
     return [
         Finding(
@@ -26,5 +32,6 @@ def check(before: PageSnapshot, after: PageSnapshot, ctx: DiffContext) -> list[F
             before=before.title,
             after=after.title,
             message=message,
+            judgeable=judgeable,
         )
     ]

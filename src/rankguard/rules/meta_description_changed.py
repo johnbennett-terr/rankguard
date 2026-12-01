@@ -1,4 +1,8 @@
-"""meta_description_changed: removed -> warning; text changed -> info."""
+"""meta_description_changed: removed -> warning; text changed -> info.
+
+A text change (both sides non-empty) is `judgeable`: the judge can tell a
+harmless rephrase from, say, a description copy-pasted from another page.
+"""
 
 from __future__ import annotations
 
@@ -26,5 +30,6 @@ def check(before: PageSnapshot, after: PageSnapshot, ctx: DiffContext) -> list[F
             before=before_desc,
             after=after_desc,
             message=message,
+            judgeable=bool(before_desc and after_desc),
         )
     ]

@@ -92,5 +92,7 @@ def diff_site(
         for finding in findings:
             if finding.rule_id in _LABEL_DOWNGRADED_RULES:
                 finding.severity = Severity.INFO
+                # The human declared the change intended: nothing left to judge.
+                finding.judgeable = False
 
     return findings

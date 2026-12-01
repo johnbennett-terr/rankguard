@@ -896,6 +896,22 @@ the rule registry distinguishes page/site scope cleanly.
   probably a `rankguard serve` left over from an earlier session; I used
   `uv run --no-sync` throughout.)
 
+- **T6.2** done. `Finding` gains `judgeable`, `judge: JudgeResult`,
+  `root_cause: RootCause` (RootCause/SuspectedFile moved into models.py
+  so Finding can carry them); a wrap serializer omits the three LLM fields
+  while unset, so deterministic JSON output and the golden files are
+  byte-identical to before. Rules mark candidates: `title_changed` and
+  `meta_description_changed` only for text changes (never removal or
+  addition); `content_loss` gains the spec's ambiguous band â€” a new
+  30-50% drop now emits a **warning** (was silent) and 30-70% drops are
+  judgeable, >70% and rendered-vs-raw are not. The `seo-change-intended`
+  label clears `judgeable` (human already declared intent). The guardrail
+  is code, not prompt: `llm/judge.py::select_for_judge` requires
+  `judgeable` AND an allowlisted rule; tests force `judgeable=True` on
+  every never-judged rule and prove none is selected, and assert every
+  registered rule is classified. `PageSnapshot.main_text` (visible text
+  of `<main>`, capped 12k chars) added for judge context. 371 passed.
+
 ## Questions
 
 - **T3.3, `hreflang_changed` doesn't check cross-page reciprocity:** PLAN
@@ -947,3 +963,11 @@ the rule registry distinguishes page/site scope cleanly.
   run `uv run pytest -m llm -s` (smoke), `uv run python scripts/eval.py
   --judge` and `--agent` (see README "Agentic layer"). Everything else in
   Round 3 is built and tested against FakeClient.
+- **T6.2, `heading_changed` H1 text changes:** the spec lists
+  `heading_changed (H1 text changed)` as judgeable, but the rule never
+  emits a finding for an H1 text change â€” and the existing test
+  `test_h1_text_change_with_count_stable_is_silent` asserts exactly that.
+  Flipping it would mean rewriting an existing test's assertion, so I left
+  the rule alone: `heading_changed` is on the judge allowlist but nothing
+  currently marks one judgeable. If you want H1 rewording judged, approve
+  "H1 text change -> info, judgeable" and I'll change rule + test.

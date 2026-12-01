@@ -73,15 +73,27 @@ def _parse_internal_links(tree, url: str, known_hosts: set[str]) -> list[str]:
     return links
 
 
-def _word_count(tree) -> int:
+MAIN_TEXT_MAX_CHARS = 12_000
+
+
+def _visible_text(tree) -> tuple[int, str | None]:
+    """(word count of the visible body text, visible text of <main> or body).
+
+    The text is what the Phase 6 judge sees as page context; it is capped
+    at MAIN_TEXT_MAX_CHARS so snapshots stay small.
+    """
     body = tree.css_first("body")
     if body is None:
-        return 0
+        return 0, None
     for tag in _NON_VISIBLE_TAGS:
         for node in body.css(tag):
             node.decompose()
     text = body.text(deep=True, separator=" ", strip=True)
-    return len([w for w in text.split() if w])
+    count = len([w for w in text.split() if w])
+    main = body.css_first("main")
+    main_text = main.text(deep=True, separator=" ", strip=True) if main is not None else text
+    main_text = " ".join(main_text.split())[:MAIN_TEXT_MAX_CHARS]
+    return count, (main_text or None)
 
 
 def parse_page(
@@ -119,6 +131,7 @@ def parse_page(
     structured_data, structured_data_errors = _parse_structured_data(tree)
 
     path = to_path(url, known_hosts) or "/"
+    word_count, main_text = _visible_text(tree)  # mutates tree: keep last
 
     return PageSnapshot(
         url=url,
@@ -134,5 +147,6 @@ def parse_page(
         structured_data_errors=structured_data_errors,
         internal_links=_parse_internal_links(tree, url, known_hosts),
         hreflang=_parse_hreflang(tree),
-        word_count_raw=_word_count(tree),
+        word_count_raw=word_count,
+        main_text=main_text,
     )

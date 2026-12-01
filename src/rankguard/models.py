@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel, HttpUrl, model_serializer
 
 
 class Severity(StrEnum):
@@ -51,6 +51,8 @@ class PageSnapshot(BaseModel):
     final_url: str | None = None
     word_count_raw: int = 0
     word_count_rendered: int | None = None
+    # Visible text of <main> (or <body>), capped. Context for the Phase 6 judge.
+    main_text: str | None = None
 
     @property
     def h1s(self) -> list[str]:
@@ -82,6 +84,43 @@ class DiffContext:
     labels: set[str] = field(default_factory=set)
 
 
+class JudgeResult(BaseModel):
+    """What the Phase 6 semantic judge did to a finding.
+
+    status: "judged" (verdict applied), "unavailable" (parse failure,
+    timeout, API error, no key) or "budget" (per-run budget hit). In the
+    last two cases the finding's severity is untouched.
+    """
+
+    status: str
+    verdict: str | None = None  # keep | downgrade | escalate
+    original_severity: Severity | None = None
+    new_severity: Severity | None = None
+    intent_preserved: bool | None = None
+    keywords_lost: list[str] = []
+    rationale: str | None = None
+    model: str | None = None
+
+
+class SuspectedFile(BaseModel):
+    path: str
+    line: int | None = None
+    confidence: float = 0.5
+
+
+class RootCause(BaseModel):
+    """Phase 7 root-cause agent output for one finding."""
+
+    suspected_files: list[SuspectedFile] = []
+    explanation: str = ""
+    patch: str | None = None
+    patch_valid: bool | None = None  # result of `git apply --check`; None = not checked
+    confidence: str = "low"  # high | medium | low
+    tool_calls: int = 0
+    source: str = "agent"  # agent | baseline
+    error: str | None = None
+
+
 class Finding(BaseModel):
     """Output of a single rule for a single page (or site-level check)."""
 
@@ -93,3 +132,22 @@ class Finding(BaseModel):
     after: str | None = None
     clicks: int | None = None
     related_paths: list[str] = []
+    # Phase 6: set by a rule when the fact alone can't decide severity and an
+    # LLM may judge it. The judge additionally enforces a rule allowlist.
+    judgeable: bool = False
+    judge: JudgeResult | None = None
+    # Phase 7
+    root_cause: RootCause | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unset_llm_fields(self, handler):
+        """Keep deterministic output byte-identical to pre-Phase-6 reports:
+        the LLM fields only appear once something set them."""
+        data = handler(self)
+        if isinstance(data, dict):
+            if not data.get("judgeable"):
+                data.pop("judgeable", None)
+            for key in ("judge", "root_cause"):
+                if data.get(key) is None:
+                    data.pop(key, None)
+        return data
