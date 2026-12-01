@@ -174,7 +174,7 @@ Extra rules for this round:
   rankguard.yml, note it in PROGRESS.md, and continue.
 
 ## Phase 6 - Judge
-- [ ] **T6.1** LLMClient, MistralClient, FakeClient, UsageMeter, cache, budget (spec "Shared foundation").
+- [ ] **T6.1** PARTIAL - code + unit tests done; live smoke BLOCKED: Mistral returns 402 billing_no_api_budget_configured for every model (see PROGRESS Questions). LLMClient, MistralClient, FakeClient, UsageMeter, cache, budget (spec "Shared foundation").
   *Done:* unit tests pass with FakeClient; one `-m llm` smoke test makes a single real call to each model and prints token usage.
 - [ ] **T6.2** `Finding.judgeable` + rules mark candidates + guardrail test.
   *Done:* test proves non-judgeable rule findings never reach the judge.

@@ -1,0 +1,17 @@
+# RankGuard configuration (read automatically from the working directory).
+fail_on: critical
+ignore_paths: []
+ignore_rules: []
+low_traffic_clicks: 10
+high_traffic_clicks: 1000
+
+# Phase 6/7 LLM layer (used only with --llm / --explain and a MISTRAL_API_KEY).
+llm:
+  judge_model: mistral-small-latest
+  agent_model: codestral-latest
+  max_calls_per_run: 30
+  max_cost_usd_per_run: 0.50
+  cache_dir: .rankguard-cache
+  judge_batch_size: 5
+  agent_max_tool_calls: 8
+  agent_max_tokens: 40000

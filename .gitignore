@@ -16,3 +16,4 @@ out/
 .work/
 .claude/settings.local.json
 .claude/
+.rankguard-cache/

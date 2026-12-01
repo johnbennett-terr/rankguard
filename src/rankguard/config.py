@@ -13,17 +13,37 @@ from rankguard.models import Finding
 VALID_FAIL_ON = ("critical", "warning", "never")
 
 
+class LLMConfig(BaseModel):
+    """Phase 6/7 settings. Model ids live here, never in logic."""
+
+    judge_model: str = "mistral-small-latest"
+    agent_model: str = "codestral-latest"
+    max_calls_per_run: int = 30
+    max_cost_usd_per_run: float = 0.50
+    cache_dir: str = ".rankguard-cache"
+    judge_batch_size: int = 5
+    agent_max_tool_calls: int = 8
+    agent_max_tokens: int = 40_000
+
+
 class Config(BaseModel):
     fail_on: str = "critical"
     ignore_paths: list[str] = []
     ignore_rules: list[str] = []
     low_traffic_clicks: int = 10
     high_traffic_clicks: int = 1000
+    llm: LLMConfig = LLMConfig()
+
+
+DEFAULT_CONFIG_FILE = "rankguard.yml"
 
 
 def load_config(path: str | Path | None) -> Config:
     if not path:
-        return Config()
+        default = Path.cwd() / DEFAULT_CONFIG_FILE
+        if not default.exists():
+            return Config()
+        path = default
     p = Path(path)
     if not p.exists():
         return Config()

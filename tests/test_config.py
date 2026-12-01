@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from rankguard.config import Config, filter_findings, load_config, should_fail
 from rankguard.models import Finding, Severity
 
@@ -11,8 +13,25 @@ def test_load_config_missing_file_returns_defaults(tmp_path):
     assert cfg == Config()
 
 
-def test_load_config_none_returns_defaults():
+def test_load_config_none_returns_defaults(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)  # no rankguard.yml in cwd
     assert load_config(None) == Config()
+
+
+def test_load_config_none_picks_up_rankguard_yml_in_cwd(tmp_path, monkeypatch):
+    (tmp_path / "rankguard.yml").write_text(
+        "fail_on: warning\nllm:\n  agent_model: mistral-large-latest\n", encoding="utf-8"
+    )
+    monkeypatch.chdir(tmp_path)
+    cfg = load_config(None)
+    assert cfg.fail_on == "warning"
+    assert cfg.llm.agent_model == "mistral-large-latest"
+    assert cfg.llm.judge_model == "mistral-small-latest"
+
+
+def test_repo_rankguard_yml_loads():
+    cfg = load_config(Path(__file__).parent.parent / "rankguard.yml")
+    assert cfg.llm.judge_model and cfg.llm.agent_model
 
 
 def test_load_config_reads_yaml(tmp_path):

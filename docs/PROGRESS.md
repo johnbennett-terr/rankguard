@@ -869,6 +869,33 @@ the rule registry distinguishes page/site scope cleanly.
   else when run back to back. Session summary written at the top of this
   file, above the first overnight run's summary (most recent first).
 
+## 2026-12-01 Round 3 session
+
+- **T6.1** code done, live smoke test **BLOCKED**. Added
+  `llm/client.py` (`LLMClient` protocol, `MistralClient` over plain httpx
+  â€” the `mistralai` SDK isn't installed and isn't needed; JSON mode, temp 0,
+  30 s timeout, 2 retries with backoff on 429/5xx, key never in repr or
+  error text â€” `FakeClient`, `CachingClient`), `llm/usage.py`
+  (`UsageMeter` with per-run call/cost budget, price table, optional JSONL
+  spend ledger at `.work/llm-spend.jsonl` for the round-wide $3 cap),
+  `llm/cache.py` (sha256(model+prompt_version+inputs) disk cache in
+  `.rankguard-cache/`), `Config.llm` + a repo `rankguard.yml` (now also
+  auto-loaded from cwd when `--config` isn't given), `-m llm` marker
+  excluded by default. 27 new unit tests, all FakeClient/MockTransport.
+  `uv run pytest` -> 361 passed. The `-m llm` smoke test makes one real
+  call per model and **both fail with HTTP 402
+  `billing_no_api_budget_configured` ("You need a subscription to access
+  this API")** â€” an account-level billing problem, not a model problem,
+  so the codestral -> mistral-large fallback rule doesn't apply (large
+  would fail identically). Spend so far: $0. Left the checkbox unticked
+  with a BLOCKED note but committed the code, because every other Round 3
+  task builds on it and can be finished and unit-tested with FakeClient;
+  all *live* measurements downstream are blocked on the same 402. (Note:
+  `uv run` tried to reinstall the package and failed because
+  `.venv/Scripts/rankguard.exe` is locked by some still-running process â€”
+  probably a `rankguard serve` left over from an earlier session; I used
+  `uv run --no-sync` throughout.)
+
 ## Questions
 
 - **T3.3, `hreflang_changed` doesn't check cross-page reciprocity:** PLAN
@@ -912,4 +939,11 @@ the rule registry distinguishes page/site scope cleanly.
   branch instead of the usual 3-5 paths. Not weakening anything — there is
   no path that both exists and is actually unaffected by this particular
   regression.
-
+- **Round 3, Mistral key has no billing (blocks every live LLM check):**
+  every real call returns HTTP 402 `billing_no_api_budget_configured`
+  ("You need a subscription to access this API"), for both
+  `mistral-small-latest` and `codestral-latest`. Fix: activate a plan /
+  set a budget in the Mistral console (La Plateforme -> Billing), then
+  run `uv run pytest -m llm -s` (smoke), `uv run python scripts/eval.py
+  --judge` and `--agent` (see README "Agentic layer"). Everything else in
+  Round 3 is built and tested against FakeClient.
