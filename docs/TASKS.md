@@ -189,7 +189,7 @@ Extra rules for this round:
   *Done:* eval-results.md reports judge accuracy; target >= 5/6. If below, iterate on the prompt (bump PROMPT_VERSION) at most 3 times, then record the result honestly.
 
 ## Phase 7 - Root-cause agent
-- [ ] **T7.1** Read-only tools, path sandbox, map_route.
+- [x] **T7.1** Read-only tools, path sandbox, map_route.
   *Done:* tests incl. `../` escapes, absolute paths, symlinks out of the repo.
 - [ ] **T7.2** Deterministic baseline ranker + top-1/top-3 eval.
   *Done:* baseline numbers recorded in eval-results.md.

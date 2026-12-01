@@ -1004,6 +1004,25 @@ the rule registry distinguishes page/site scope cleanly.
   (judge accuracy; root-cause baseline/agent top-1, patch fix rate and
   cost when present).
 
+- **T7.1** done. `agent/tools.py`: `RepoSandbox` resolves every path the
+  model hands over and rejects absolute paths (posix, `C:\`, `C:/`,
+  drive-relative `c:x`, `\Windows`), `~`, any `..` component, NUL bytes,
+  and anything whose resolved real path (symlinks followed) lies outside
+  the repo; directory walks skip node_modules/.next/.git/.work and never
+  follow a symlink out. Tools: `list_changed_files`, `get_file_diff`
+  (from the PR diff only), `read_file` (<= 200 lines, 512 KB cap, text
+  only), `grep_repo` (<= 50 matches), `map_route` (Next.js App Router:
+  literal, `[slug]`, `[...slug]`/`[[...slug]]` and `(group)` segments,
+  layout chain root-first, robots/sitemap/not-found/middleware,
+  next.config, plus the relative modules the page and layouts import â€”
+  that is how `lib/data.js` becomes a candidate), `get_snapshot` (an
+  allowlisted field of the base/head crawl). `call_tool` turns sandbox
+  violations and bad arguments into "error: ..." strings fed back to the
+  model; unknown tools (e.g. a "run_shell" attempt) are refused. 33 tests,
+  including real symlinked file and directory escapes (symlinks are
+  permitted on this machine, so those ran rather than skipped) and
+  map_route against the actual fixture site.
+
 ## Questions
 
 - **T3.3, `hreflang_changed` doesn't check cross-page reciprocity:** PLAN
