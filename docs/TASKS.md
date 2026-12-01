@@ -153,3 +153,51 @@ are human-approved; no other expected.json edits are allowed.
 ## Final
 - [x] **T14.1** pytest + ruff clean, README updated with screenshots-free
   feature list for A/B/C, session summary at top of PROGRESS.md.
+
+---
+
+# Round 3 - Agentic layer (approved 2026-12-01, spec defaults accepted)
+
+Spec: docs/phase6-7-spec.md. All **[DECIDE]** items use the spec's defaults:
+judge = mistral-small-latest, agent = codestral-latest, judge may downgrade
+to info but never dismiss, hand-rolled agent loop, Next.js App Router only,
+playground runs the judge only (max 5 calls/job), demo shows precomputed results.
+
+Extra rules for this round:
+- MISTRAL_API_KEY is in .env. Never print, log or commit it.
+- Unit tests use FakeClient only. Real API calls happen only in `-m llm` tests
+  and eval runs.
+- Hard spend cap for the whole round: stop making real API calls once the
+  UsageMeter total across runs passes $3; mark remaining live checks BLOCKED.
+- If codestral-latest is not available on this key (first real call fails
+  with an auth/model error), switch agent_model to mistral-large-latest in
+  rankguard.yml, note it in PROGRESS.md, and continue.
+
+## Phase 6 - Judge
+- [ ] **T6.1** LLMClient, MistralClient, FakeClient, UsageMeter, cache, budget (spec "Shared foundation").
+  *Done:* unit tests pass with FakeClient; one `-m llm` smoke test makes a single real call to each model and prints token usage.
+- [ ] **T6.2** `Finding.judgeable` + rules mark candidates + guardrail test.
+  *Done:* test proves non-judgeable rule findings never reach the judge.
+- [ ] **T6.3** Judge prompt, JudgeVerdict schema, `--llm` integration, report rendering.
+  *Done:* FakeClient tests for keep/downgrade/escalate and every failure path (bad JSON, timeout, budget).
+- [ ] **T6.4** 6 judge fixture branches + expected.json with `expected_after_judge`.
+  *Done:* each branch is one commit; schema test updated; deterministic eval still 16/16 on the original branches.
+- [ ] **T6.5** Judge eval (accuracy, 3-run consistency, cost) + dashboard cards.
+  *Done:* eval-results.md reports judge accuracy; target >= 5/6. If below, iterate on the prompt (bump PROMPT_VERSION) at most 3 times, then record the result honestly.
+
+## Phase 7 - Root-cause agent
+- [ ] **T7.1** Read-only tools, path sandbox, map_route.
+  *Done:* tests incl. `../` escapes, absolute paths, symlinks out of the repo.
+- [ ] **T7.2** Deterministic baseline ranker + top-1/top-3 eval.
+  *Done:* baseline numbers recorded in eval-results.md.
+- [ ] **T7.3** Agent loop (tool calling, step/token caps, RootCause output).
+  *Done:* FakeClient tests with scripted tool sequences incl. hitting the step cap.
+- [ ] **T7.4** Patch validation (`git apply --check`) + apply/fix-rate eval in temp worktrees.
+  *Done:* worktrees cleaned up after each case; numbers recorded.
+- [ ] **T7.5** CLI `--explain`, report sections, Action inputs, PR suggestion blocks.
+  *Done:* golden report test with a RootCause section; action YAML loads, inputs via env.
+- [ ] **T7.6** Agent vs baseline eval + dashboard cards; rebuild web/demo with precomputed judge/root-cause results.
+  *Done:* eval-results.md has agent and baseline side by side; total cost of the round in PROGRESS.md.
+
+## Final
+- [ ] **T7.7** pytest + ruff clean, README section "Agentic layer", session summary at top of PROGRESS.md.
