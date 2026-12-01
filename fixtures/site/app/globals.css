@@ -1,0 +1,49 @@
+/* Acme Widgets fixture site styling.
+   CSS only, element selectors only: no text, link, heading or metadata changes,
+   so RankGuard's snapshots (and the benchmark) are unaffected. */
+:root {
+  --bg: #f7f5f0; --card: #ffffff; --ink: #1c1b19; --muted: #625e56;
+  --line: #e6e1d6; --accent: #b4410c; --accent-soft: #fbeee6;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: #8a3008; }
+
+/* Header: sticky bar with a CSS-only wordmark */
+header { position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+header nav { max-width: 1080px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+header nav::before { content: "Acme\00a0Widgets"; margin-right: auto; font: 700 19px/1 var(--serif); letter-spacing: -.01em; color: var(--ink); padding-left: 30px; background: radial-gradient(circle at 10px 50%, var(--accent) 0 9px, transparent 10px); }
+header nav a { color: var(--muted); text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: 15px; font-weight: 500; }
+header nav a:hover { color: var(--ink); background: var(--accent-soft); }
+
+/* Main column */
+main { max-width: 720px; margin: 0 auto; padding: 72px 24px 96px; }
+main:has(> ul) { max-width: 1080px; }
+h1 { font: 700 clamp(36px, 5.5vw, 56px)/1.08 var(--serif); letter-spacing: -.02em; margin: 0 0 20px; text-wrap: balance; }
+main > h1 + p { font-size: 20px; color: var(--muted); }
+main > p { margin: 0 0 20px; text-wrap: pretty; white-space: pre-line; }
+
+/* Product page: the second paragraph is the price */
+main > h1 + p + p:last-of-type { display: inline-block; margin-top: 8px; padding: 10px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; font: 700 22px/1 var(--sans); color: var(--ink); }
+
+/* Product and blog listings become card grids */
+main > ul { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 18px; }
+main > ul li a { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-height: 140px; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; color: var(--ink); text-decoration: none; font: 700 21px/1.25 var(--serif); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+main > ul li a::after { content: "\2192"; font: 400 20px/1 var(--sans); color: var(--accent); }
+main > ul li a:hover { transform: translateY(-3px); border-color: #d9cfbd; box-shadow: 0 10px 24px rgba(40, 30, 10, .08); color: var(--ink); }
+
+/* Footer */
+footer { border-top: 1px solid var(--line); background: var(--card); }
+footer nav { max-width: 1080px; margin: 0 auto; padding: 32px 24px 8px; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+footer nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
+footer nav a:hover { color: var(--ink); text-decoration: underline; }
+footer::after { content: "\00a9  Acme Widgets \2014  a demo storefront for RankGuard"; display: block; max-width: 1080px; margin: 0 auto; padding: 8px 24px 32px; color: var(--muted); font-size: 13px; }
+
+@media (max-width: 640px) {
+  main { padding: 48px 20px 72px; }
+  header nav::before { width: 100%; padding-top: 14px; padding-bottom: 6px; }
+}
