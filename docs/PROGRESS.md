@@ -1023,6 +1023,17 @@ the rule registry distinguishes page/site scope cleanly.
   permitted on this machine, so those ran rather than skipped) and
   map_route against the actual fixture site.
 
+- **T7.2** done. `agent/baseline.py` ranks the PR's changed files per
+  finding: +3 if `map_route` (of the page, or of related_paths) says the
+  file renders it, +2 if the diff's changed lines mention the rule's field
+  (e.g. "canonical", "disallow", "description"), +1 if they mention a page
+  path token; ties keep diff order; the first hunk's line is reported.
+  `eval_llm.py baseline` scores top-1/top-3 against `culprit_files` on the
+  21 branches that have an expected finding (control-content-edit has
+  none), using each branch's own commit as the PR diff and its worktree as
+  the head checkout. **Baseline: top-1 21/21, top-3 21/21.** Caveat (see
+  Questions): the benchmark is saturated for file-level ranking.
+
 ## Questions
 
 - **T3.3, `hreflang_changed` doesn't check cross-page reciprocity:** PLAN
@@ -1082,3 +1093,16 @@ the rule registry distinguishes page/site scope cleanly.
   the rule alone: `heading_changed` is on the judge allowlist but nothing
   currently marks one judgeable. If you want H1 rewording judged, approve
   "H1 text change -> info, judgeable" and I'll change rule + test.
+- **T7.2/T7.6, root-cause benchmark is saturated at the file level:** 18
+  of the 21 scorable branches change exactly one file, and in the other 3
+  (csr-only-body, judge-title-reworded, judge-title-keyword-lost) *every*
+  changed file is listed in `culprit_files`. So any ranker that returns a
+  changed file scores 100% top-1, the deterministic baseline does (21/21),
+  and "the agent must beat the baseline" cannot be demonstrated on file
+  accuracy here. Line-level accuracy and patch fix rate are where the agent
+  can differ. Suggestion if you want a discriminating benchmark: a few
+  branches whose single commit also touches an unrelated decoy file (e.g.
+  a README or an unrelated component), with `culprit_files` listing only
+  the real culprit. I did not add those, since new fixture branches and
+  expected.json semantics ("culprit_files = files changed by the commit")
+  are yours to approve.

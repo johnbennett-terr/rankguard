@@ -191,7 +191,7 @@ Extra rules for this round:
 ## Phase 7 - Root-cause agent
 - [x] **T7.1** Read-only tools, path sandbox, map_route.
   *Done:* tests incl. `../` escapes, absolute paths, symlinks out of the repo.
-- [ ] **T7.2** Deterministic baseline ranker + top-1/top-3 eval.
+- [x] **T7.2** Deterministic baseline ranker + top-1/top-3 eval.
   *Done:* baseline numbers recorded in eval-results.md.
 - [ ] **T7.3** Agent loop (tool calling, step/token caps, RootCause output).
   *Done:* FakeClient tests with scripted tool sequences incl. hitting the step cap.

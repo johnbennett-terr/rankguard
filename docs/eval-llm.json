@@ -160,5 +160,297 @@
       }
     },
     "model": "groq/openai/gpt-oss-20b"
+  },
+  "baseline": {
+    "status": "ok",
+    "generated_at": "2026-12-01T08:39:16.104890+00:00",
+    "total": 21,
+    "top1": 21,
+    "top3": 21,
+    "top1_rate": 1.0,
+    "top3_rate": 1.0,
+    "multi_file_cases": 3,
+    "multi_file_top1": 3,
+    "cases": [
+      {
+        "branch": "broken-internal-link",
+        "rule_id": "internal_link_broken",
+        "culprits": [
+          "fixtures/site/app/layout.js"
+        ],
+        "ranked": [
+          "fixtures/site/app/layout.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "canonical-wrong-target",
+        "rule_id": "canonical_changed",
+        "culprits": [
+          "fixtures/site/app/products/[slug]/page.js"
+        ],
+        "ranked": [
+          "fixtures/site/app/products/[slug]/page.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "control-intended-title",
+        "rule_id": "title_changed",
+        "culprits": [
+          "fixtures/site/lib/data.js"
+        ],
+        "ranked": [
+          "fixtures/site/lib/data.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "csr-only-body",
+        "rule_id": "content_loss",
+        "culprits": [
+          "fixtures/site/app/blog/[slug]/PostBody.js",
+          "fixtures/site/app/blog/[slug]/page.js"
+        ],
+        "ranked": [
+          "fixtures/site/app/blog/[slug]/page.js",
+          "fixtures/site/app/blog/[slug]/PostBody.js"
+        ],
+        "changed_files": 2,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "h1-removed",
+        "rule_id": "heading_changed",
+        "culprits": [
+          "fixtures/site/app/about/page.js"
+        ],
+        "ranked": [
+          "fixtures/site/app/about/page.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "hreflang-return-missing",
+        "rule_id": "hreflang_changed",
+        "culprits": [
+          "fixtures/site/app/fr/about/page.js"
+        ],
+        "ranked": [
+          "fixtures/site/app/fr/about/page.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "jsonld-invalid",
+        "rule_id": "structured_data_changed",
+        "culprits": [
+          "fixtures/site/app/blog/[slug]/page.js"
+        ],
+        "ranked": [
+          "fixtures/site/app/blog/[slug]/page.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "judge-content-boilerplate-trim",
+        "rule_id": "content_loss",
+        "culprits": [
+          "fixtures/site/lib/data.js"
+        ],
+        "ranked": [
+          "fixtures/site/lib/data.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "judge-content-substance-cut",
+        "rule_id": "content_loss",
+        "culprits": [
+          "fixtures/site/lib/data.js"
+        ],
+        "ranked": [
+          "fixtures/site/lib/data.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "judge-meta-rewrite-ok",
+        "rule_id": "meta_description_changed",
+        "culprits": [
+          "fixtures/site/lib/data.js"
+        ],
+        "ranked": [
+          "fixtures/site/lib/data.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "judge-meta-wrong-product",
+        "rule_id": "meta_description_changed",
+        "culprits": [
+          "fixtures/site/lib/data.js"
+        ],
+        "ranked": [
+          "fixtures/site/lib/data.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "judge-title-keyword-lost",
+        "rule_id": "title_changed",
+        "culprits": [
+          "fixtures/site/app/products/[slug]/page.js",
+          "fixtures/site/lib/data.js"
+        ],
+        "ranked": [
+          "fixtures/site/app/products/[slug]/page.js",
+          "fixtures/site/lib/data.js"
+        ],
+        "changed_files": 2,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "judge-title-reworded",
+        "rule_id": "title_changed",
+        "culprits": [
+          "fixtures/site/app/products/[slug]/page.js",
+          "fixtures/site/lib/data.js"
+        ],
+        "ranked": [
+          "fixtures/site/app/products/[slug]/page.js",
+          "fixtures/site/lib/data.js"
+        ],
+        "changed_files": 2,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "meta-description-removed",
+        "rule_id": "meta_description_changed",
+        "culprits": [
+          "fixtures/site/app/products/[slug]/page.js"
+        ],
+        "ranked": [
+          "fixtures/site/app/products/[slug]/page.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "nav-drops-products",
+        "rule_id": "internal_links_lost",
+        "culprits": [
+          "fixtures/site/app/layout.js"
+        ],
+        "ranked": [
+          "fixtures/site/app/layout.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "noindex-added",
+        "rule_id": "robots_meta_changed",
+        "culprits": [
+          "fixtures/site/app/blog/page.js"
+        ],
+        "ranked": [
+          "fixtures/site/app/blog/page.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "redirect-made-temporary",
+        "rule_id": "redirect_changed",
+        "culprits": [
+          "fixtures/site/next.config.js"
+        ],
+        "ranked": [
+          "fixtures/site/next.config.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "robots-txt-blocks-blog",
+        "rule_id": "robots_txt_blocked",
+        "culprits": [
+          "fixtures/site/app/robots.js"
+        ],
+        "ranked": [
+          "fixtures/site/app/robots.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "status-code-regression",
+        "rule_id": "status_code_changed",
+        "culprits": [
+          "fixtures/site/app/products/[slug]/page.js"
+        ],
+        "ranked": [
+          "fixtures/site/app/products/[slug]/page.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "structured-data-removed",
+        "rule_id": "structured_data_changed",
+        "culprits": [
+          "fixtures/site/app/products/[slug]/page.js"
+        ],
+        "ranked": [
+          "fixtures/site/app/products/[slug]/page.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      },
+      {
+        "branch": "title-removed",
+        "rule_id": "title_changed",
+        "culprits": [
+          "fixtures/site/app/page.js"
+        ],
+        "ranked": [
+          "fixtures/site/app/page.js"
+        ],
+        "changed_files": 1,
+        "top1": true,
+        "top3": true
+      }
+    ]
   }
 }

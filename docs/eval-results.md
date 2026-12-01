@@ -51,3 +51,37 @@ Generated: 2026-12-01T08:31:39.978648+00:00
 | judge-meta-wrong-product | warning or critical | warning, warning, warning | yes |
 | judge-title-keyword-lost | critical | critical, critical, critical | yes |
 | judge-title-reworded | info | info, info, info | yes |
+
+### Root cause: deterministic baseline
+
+- Top-1 file accuracy: 21/21 (100%)
+- Top-3 file accuracy: 21/21 (100%)
+- Branches whose commit touches more than one file: 3 (top-1 on those: 3)
+
+### Root cause: agent vs baseline
+
+| Branch | Culprit file(s) | Baseline top-1 | Agent top-1 (blocked) |
+|---|---|---|---|
+| broken-internal-link | `fixtures/site/app/layout.js` | yes (`fixtures/site/app/layout.js`) | - |
+| canonical-wrong-target | `fixtures/site/app/products/[slug]/page.js` | yes (`fixtures/site/app/products/[slug]/page.js`) | - |
+| control-intended-title | `fixtures/site/lib/data.js` | yes (`fixtures/site/lib/data.js`) | - |
+| csr-only-body | `fixtures/site/app/blog/[slug]/PostBody.js`, `fixtures/site/app/blog/[slug]/page.js` | yes (`fixtures/site/app/blog/[slug]/page.js`) | - |
+| h1-removed | `fixtures/site/app/about/page.js` | yes (`fixtures/site/app/about/page.js`) | - |
+| hreflang-return-missing | `fixtures/site/app/fr/about/page.js` | yes (`fixtures/site/app/fr/about/page.js`) | - |
+| jsonld-invalid | `fixtures/site/app/blog/[slug]/page.js` | yes (`fixtures/site/app/blog/[slug]/page.js`) | - |
+| judge-content-boilerplate-trim | `fixtures/site/lib/data.js` | yes (`fixtures/site/lib/data.js`) | - |
+| judge-content-substance-cut | `fixtures/site/lib/data.js` | yes (`fixtures/site/lib/data.js`) | - |
+| judge-meta-rewrite-ok | `fixtures/site/lib/data.js` | yes (`fixtures/site/lib/data.js`) | - |
+| judge-meta-wrong-product | `fixtures/site/lib/data.js` | yes (`fixtures/site/lib/data.js`) | - |
+| judge-title-keyword-lost | `fixtures/site/app/products/[slug]/page.js`, `fixtures/site/lib/data.js` | yes (`fixtures/site/app/products/[slug]/page.js`) | - |
+| judge-title-reworded | `fixtures/site/app/products/[slug]/page.js`, `fixtures/site/lib/data.js` | yes (`fixtures/site/app/products/[slug]/page.js`) | - |
+| meta-description-removed | `fixtures/site/app/products/[slug]/page.js` | yes (`fixtures/site/app/products/[slug]/page.js`) | - |
+| nav-drops-products | `fixtures/site/app/layout.js` | yes (`fixtures/site/app/layout.js`) | - |
+| noindex-added | `fixtures/site/app/blog/page.js` | yes (`fixtures/site/app/blog/page.js`) | - |
+| redirect-made-temporary | `fixtures/site/next.config.js` | yes (`fixtures/site/next.config.js`) | - |
+| robots-txt-blocks-blog | `fixtures/site/app/robots.js` | yes (`fixtures/site/app/robots.js`) | - |
+| status-code-regression | `fixtures/site/app/products/[slug]/page.js` | yes (`fixtures/site/app/products/[slug]/page.js`) | - |
+| structured-data-removed | `fixtures/site/app/products/[slug]/page.js` | yes (`fixtures/site/app/products/[slug]/page.js`) | - |
+| title-removed | `fixtures/site/app/page.js` | yes (`fixtures/site/app/page.js`) | - |
+
+Top-1 totals: baseline 21/21, agent blocked.
