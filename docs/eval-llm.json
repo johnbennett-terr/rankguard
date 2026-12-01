@@ -452,5 +452,33 @@
         "top3": true
       }
     ]
+  },
+  "patches_oracle": {
+    "status": "ok",
+    "generated_at": "2026-12-01T08:46:00.060718+00:00",
+    "total": 3,
+    "applied": 3,
+    "fixed": 3,
+    "fixed_clean": 3,
+    "cases": [
+      {
+        "branch": "canonical-wrong-target",
+        "applied": true,
+        "fixed": true,
+        "new_findings": []
+      },
+      {
+        "branch": "judge-title-keyword-lost",
+        "applied": true,
+        "fixed": true,
+        "new_findings": []
+      },
+      {
+        "branch": "robots-txt-blocks-blog",
+        "applied": true,
+        "fixed": true,
+        "new_findings": []
+      }
+    ]
   }
 }

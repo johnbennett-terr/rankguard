@@ -195,7 +195,7 @@ Extra rules for this round:
   *Done:* baseline numbers recorded in eval-results.md.
 - [x] **T7.3** Agent loop (tool calling, step/token caps, RootCause output).
   *Done:* FakeClient tests with scripted tool sequences incl. hitting the step cap.
-- [ ] **T7.4** Patch validation (`git apply --check`) + apply/fix-rate eval in temp worktrees.
+- [x] **T7.4** Patch validation (`git apply --check`) + apply/fix-rate eval in temp worktrees.
   *Done:* worktrees cleaned up after each case; numbers recorded.
 - [ ] **T7.5** CLI `--explain`, report sections, Action inputs, PR suggestion blocks.
   *Done:* golden report test with a RootCause section; action YAML loads, inputs via env.

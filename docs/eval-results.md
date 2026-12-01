@@ -52,6 +52,10 @@ Generated: 2026-12-01T08:31:39.978648+00:00
 | judge-title-keyword-lost | critical | critical, critical, critical | yes |
 | judge-title-reworded | info | info, info, info | yes |
 
+### Patch pipeline check (oracle = reverse of the branch commit)
+
+- Applied: 3/3; finding gone: 3/3; gone with no new findings: 3/3
+
 ### Root cause: deterministic baseline
 
 - Top-1 file accuracy: 21/21 (100%)

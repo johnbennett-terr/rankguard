@@ -1052,6 +1052,25 @@ the rule registry distinguishes page/site scope cleanly.
   ignored nudge, parallel overflow, token cap, sandbox violation fed back,
   bad arguments, dropped paths, fenced JSON, budget mid-loop, patch hook).
 
+- **T7.4** done. `agent/patches.py`: `check_patch` runs `git apply --check
+  --recount` on a temp patch file (nothing written to the tree; rejects
+  empty/non-diff/oversized patches, wrong context, missing files, `../`
+  targets); `apply_patch` for the eval only; `validator_for(repo)` plugs
+  into `explain(validate_patch=...)`, which drops a failing patch but keeps
+  the explanation (`patch_valid: false`). Fix-rate harness
+  (`eval_llm.py patches`): fresh `git worktree add --detach .work/patch-<slug>`,
+  apply, `npm ci` + build, serve on :3002, snapshot, re-diff against the
+  master snapshot; "fixed" = the target finding is gone, plus a list of
+  any new (rule, page) pairs; the worktree is removed in `finally` and the
+  command exits non-zero if any `patch-*` dir survives. Validated the
+  harness itself with `--oracle` (the exact reverse of the branch commit)
+  on canonical-wrong-target, robots-txt-blocks-blog and
+  judge-title-keyword-lost: **applied 3/3, finding gone 3/3, no new
+  findings 3/3; no worktree left behind, port 3002 free afterwards.** The
+  agent's own patch numbers come from T7.6. The unit tests build their
+  throw-away git repos under `.work/` (not the system temp dir) so nothing
+  touches a git repo outside the project folder.
+
 ## Questions
 
 - **T3.3, `hreflang_changed` doesn't check cross-page reciprocity:** PLAN
