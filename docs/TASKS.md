@@ -193,7 +193,7 @@ Extra rules for this round:
   *Done:* tests incl. `../` escapes, absolute paths, symlinks out of the repo.
 - [x] **T7.2** Deterministic baseline ranker + top-1/top-3 eval.
   *Done:* baseline numbers recorded in eval-results.md.
-- [ ] **T7.3** Agent loop (tool calling, step/token caps, RootCause output).
+- [x] **T7.3** Agent loop (tool calling, step/token caps, RootCause output).
   *Done:* FakeClient tests with scripted tool sequences incl. hitting the step cap.
 - [ ] **T7.4** Patch validation (`git apply --check`) + apply/fix-rate eval in temp worktrees.
   *Done:* worktrees cleaned up after each case; numbers recorded.

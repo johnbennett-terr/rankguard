@@ -1034,6 +1034,24 @@ the rule registry distinguishes page/site scope cleanly.
   the head checkout. **Baseline: top-1 21/21, top-3 21/21.** Caveat (see
   Questions): the benchmark is saturated for file-level ranking.
 
+- **T7.3** done. `agent/root_cause.py`: hand-rolled loop, prompt in
+  `llm/prompts/root_cause.md` (`root-cause-v1`: start with
+  list_changed_files, use map_route, untrusted-data warning, exact final
+  JSON shape, "patch: null rather than guessing"). Each turn offers the six
+  tools; tool results (capped 6k chars) go back as `role: tool` messages
+  keyed by call id. Caps: 8 tool calls and 40k tokens per finding (from
+  rankguard.yml); when either is hit the model gets a "budget exhausted,
+  answer now" message with no tools offered, and the answer is forced to
+  `confidence: low`; a model that keeps calling tools after that is an
+  error. Parallel calls past the cap each get an error result (every call
+  id is answered). Suspected paths go back through the sandbox, so
+  hallucinated or escaping paths are dropped. Any LLM failure returns
+  `RootCause(error=...)` and never raises. `RootCause` now carries
+  `patch_valid`, `confidence`, `tool_calls`, `source`, `error`. 12
+  FakeClient tests with scripted tool sequences (happy path, step cap,
+  ignored nudge, parallel overflow, token cap, sandbox violation fed back,
+  bad arguments, dropped paths, fenced JSON, budget mid-loop, patch hook).
+
 ## Questions
 
 - **T3.3, `hreflang_changed` doesn't check cross-page reciprocity:** PLAN
