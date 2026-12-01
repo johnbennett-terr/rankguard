@@ -10,7 +10,7 @@ export function generateMetadata({ params }) {
   const product = products[params.slug];
   if (!product) return {};
   return {
-    title: product.name,
+    title: product.seoTitle ?? product.name,
     description: product.description,
     alternates: {
       canonical: `${SITE_URL}/products/${product.slug}`,

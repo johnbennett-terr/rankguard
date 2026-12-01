@@ -7,6 +7,7 @@ export const products = {
   },
   "widget-b": {
     slug: "widget-b",
+    seoTitle: "Shop Now",
     name: "Widget B",
     description: "The premium widget, built for heavy-duty use.",
     price: "39.99",
