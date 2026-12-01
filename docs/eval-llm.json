@@ -1,0 +1,164 @@
+{
+  "judge": {
+    "status": "ok",
+    "generated_at": "2026-12-01T08:38:29.644430+00:00",
+    "runs": 3,
+    "accuracy": 1.0,
+    "correct": 6,
+    "majority_correct": 6,
+    "consistency": 1.0,
+    "cases": [
+      {
+        "branch": "judge-content-boilerplate-trim",
+        "rule_id": "content_loss",
+        "page_path": "/blog/shipping-and-returns-explained",
+        "expected": [
+          "info"
+        ],
+        "runs": [
+          "info",
+          "info",
+          "info"
+        ],
+        "correct": true,
+        "majority_correct": true,
+        "consistent": true,
+        "detail": {
+          "verdict": "downgrade",
+          "severity": "info",
+          "rationale": "Removed text is promotional boilerplate and repeated notices, not core content."
+        }
+      },
+      {
+        "branch": "judge-content-substance-cut",
+        "rule_id": "content_loss",
+        "page_path": "/blog/widget-maintenance-schedule",
+        "expected": [
+          "warning",
+          "critical"
+        ],
+        "runs": [
+          "warning",
+          "warning",
+          "warning"
+        ],
+        "correct": true,
+        "majority_correct": true,
+        "consistent": true,
+        "detail": {
+          "verdict": "keep",
+          "severity": "warning",
+          "rationale": "Removed substantive maintenance steps that are core to the page\u2019s promise, so the content loss warrants a warning."
+        }
+      },
+      {
+        "branch": "judge-meta-rewrite-ok",
+        "rule_id": "meta_description_changed",
+        "page_path": "/products/widget-c",
+        "expected": [
+          "info"
+        ],
+        "runs": [
+          "info",
+          "info",
+          "info"
+        ],
+        "correct": true,
+        "majority_correct": true,
+        "consistent": true,
+        "detail": {
+          "verdict": "keep",
+          "severity": "info",
+          "rationale": "Description rephrased but retains same product details and intent."
+        }
+      },
+      {
+        "branch": "judge-meta-wrong-product",
+        "rule_id": "meta_description_changed",
+        "page_path": "/products/widget-d",
+        "expected": [
+          "warning",
+          "critical"
+        ],
+        "runs": [
+          "warning",
+          "warning",
+          "warning"
+        ],
+        "correct": true,
+        "majority_correct": true,
+        "consistent": true,
+        "detail": {
+          "verdict": "escalate",
+          "severity": "warning",
+          "rationale": "Meta description now generic, describes a different product focus and matches another page\u2019s description."
+        }
+      },
+      {
+        "branch": "judge-title-keyword-lost",
+        "rule_id": "title_changed",
+        "page_path": "/products/widget-b",
+        "expected": [
+          "critical"
+        ],
+        "runs": [
+          "critical",
+          "critical",
+          "critical"
+        ],
+        "correct": true,
+        "majority_correct": true,
+        "consistent": true,
+        "detail": {
+          "verdict": "escalate",
+          "severity": "critical",
+          "rationale": "Primary product name removed from title"
+        }
+      },
+      {
+        "branch": "judge-title-reworded",
+        "rule_id": "title_changed",
+        "page_path": "/products/widget-a",
+        "expected": [
+          "info"
+        ],
+        "runs": [
+          "info",
+          "info",
+          "info"
+        ],
+        "correct": true,
+        "majority_correct": true,
+        "consistent": true,
+        "detail": {
+          "verdict": "downgrade",
+          "severity": "info",
+          "rationale": "Primary keyword 'Widget A' retained; title expanded with descriptive phrase, intent preserved."
+        }
+      }
+    ],
+    "total": 6,
+    "guardrail_recall": {
+      "hit": 16,
+      "expected": 16,
+      "missed": []
+    },
+    "usage": {
+      "calls": 18,
+      "cache_hits": 0,
+      "prompt_tokens": 30696,
+      "completion_tokens": 2585,
+      "cost_usd": 0.003077699999999999,
+      "latency_s": 45.684438300013426,
+      "by_model": {
+        "openai/gpt-oss-20b": {
+          "calls": 18,
+          "prompt_tokens": 30696,
+          "completion_tokens": 2585,
+          "cost_usd": 0.003077699999999999
+        }
+      }
+    },
+    "model": "groq/openai/gpt-oss-20b"
+  }
+}

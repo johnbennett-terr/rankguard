@@ -29,6 +29,7 @@
   }
   .card .label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
   .card .value { font-size: 1.6rem; font-weight: 700; }
+  .card .note { color: var(--muted); font-size: 0.75rem; max-width: 14rem; }
   table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.9rem; }
   th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); }
   th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
@@ -44,24 +45,29 @@
 <header>
   <h1>RankGuard Eval Dashboard</h1>
   <div class="meta">
-    Latest run: 2026-11-29T21:31:03.663794+00:00
-    &middot; 0b152db3c0a0
-    &middot; 1 run(s) in history
+    Latest run: 2026-12-01T08:31:39.978648+00:00
+    &middot; f64edbf459f3
+    &middot; 2 run(s) in history
   </div>
 </header>
 
 <section class="cards">
-  <div class="card"><div class="label">Recall</div><div class="value">100%</div></div><div class="card"><div class="label">Precision</div><div class="value">100%</div></div><div class="card"><div class="label">False positives</div><div class="value">0</div></div><div class="card"><div class="label">Branches</div><div class="value">16</div></div>
+  <div class="card"><div class="label">Recall</div><div class="value">100%</div></div><div class="card"><div class="label">Precision</div><div class="value">100%</div></div><div class="card"><div class="label">False positives</div><div class="value">0</div></div><div class="card"><div class="label">Branches</div><div class="value">22</div></div>
+</section>
+
+<h2>LLM layer (Phase 6-7)</h2>
+<section class="cards">
+  <div class="card"><div class="label">Judge accuracy</div><div class="value">6/6</div><div class="note">100% consistent over 3 runs</div></div><div class="card"><div class="label">LLM cost / eval run</div><div class="value">$0.0031</div><div class="note">judge + agent</div></div>
 </section>
 
 <section class="charts">
   <div class="chart">
     <h3>Recall over time</h3>
-    <svg viewBox="0 0 560 120" width="560" height="120" role="img" aria-label="single data point"><circle cx="10.0" cy="10.0" r="3" fill="#2563eb" /></svg>
+    <svg viewBox="0 0 560 120" width="560" height="120" role="img"><polyline points="10.0,10.0 550.0,10.0" fill="none" stroke="#2563eb" stroke-width="2" /><circle cx="10.0" cy="10.0" r="3" fill="#2563eb" /><circle cx="550.0" cy="10.0" r="3" fill="#2563eb" /></svg>
   </div>
   <div class="chart">
     <h3>Precision over time</h3>
-    <svg viewBox="0 0 560 120" width="560" height="120" role="img" aria-label="single data point"><circle cx="10.0" cy="43.3" r="3" fill="#2f9e44" /></svg>
+    <svg viewBox="0 0 560 120" width="560" height="120" role="img"><polyline points="10.0,43.3 550.0,43.3" fill="none" stroke="#2f9e44" stroke-width="2" /><circle cx="10.0" cy="43.3" r="3" fill="#2f9e44" /><circle cx="550.0" cy="43.3" r="3" fill="#2f9e44" /></svg>
   </div>
 </section>
 
@@ -72,7 +78,7 @@
     <th>Non-info findings</th><th>Noise</th><th>Status</th>
   </tr></thead>
   <tbody>
-    <tr><td>broken-internal-link</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>canonical-wrong-target</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>control-content-edit</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="status-control">control</td></tr><tr><td>control-intended-title</td><td>1</td><td>1</td><td>0</td><td>-1</td><td class="status-hit">hit</td></tr><tr><td>csr-only-body</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>h1-removed</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>hreflang-return-missing</td><td>2</td><td>2</td><td>2</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>jsonld-invalid</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>meta-description-removed</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>nav-drops-products</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>noindex-added</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>redirect-made-temporary</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>robots-txt-blocks-blog</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>status-code-regression</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>structured-data-removed</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>title-removed</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr>
+    <tr><td>broken-internal-link</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>canonical-wrong-target</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>control-content-edit</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="status-control">control</td></tr><tr><td>control-intended-title</td><td>1</td><td>1</td><td>0</td><td>-1</td><td class="status-hit">hit</td></tr><tr><td>csr-only-body</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>h1-removed</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>hreflang-return-missing</td><td>2</td><td>2</td><td>2</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>jsonld-invalid</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>judge-content-boilerplate-trim</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>judge-content-substance-cut</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>judge-meta-rewrite-ok</td><td>1</td><td>1</td><td>0</td><td>-1</td><td class="status-hit">hit</td></tr><tr><td>judge-meta-wrong-product</td><td>1</td><td>1</td><td>0</td><td>-1</td><td class="status-hit">hit</td></tr><tr><td>judge-title-keyword-lost</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>judge-title-reworded</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>meta-description-removed</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>nav-drops-products</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>noindex-added</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>redirect-made-temporary</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>robots-txt-blocks-blog</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>status-code-regression</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>structured-data-removed</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr><tr><td>title-removed</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="status-hit">hit</td></tr>
   </tbody>
 </table>
 
@@ -80,7 +86,7 @@
 <table>
   <thead><tr><th>Rule</th><th>Hits</th><th>Status</th></tr></thead>
   <tbody>
-    <tr><td>canonical_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>content_loss</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>heading_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>hreflang_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>hreflang_reciprocity</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>internal_link_broken</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>internal_links_lost</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>meta_description_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>redirect_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>robots_meta_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>robots_txt_blocked</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>status_code_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>structured_data_changed</td><td>2</td><td class="status-covered">covered</td></tr><tr><td>title_changed</td><td>2</td><td class="status-covered">covered</td></tr>
+    <tr><td>canonical_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>content_loss</td><td>3</td><td class="status-covered">covered</td></tr><tr><td>heading_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>hreflang_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>hreflang_reciprocity</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>internal_link_broken</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>internal_links_lost</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>meta_description_changed</td><td>3</td><td class="status-covered">covered</td></tr><tr><td>redirect_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>robots_meta_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>robots_txt_blocked</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>status_code_changed</td><td>1</td><td class="status-covered">covered</td></tr><tr><td>structured_data_changed</td><td>2</td><td class="status-covered">covered</td></tr><tr><td>title_changed</td><td>4</td><td class="status-covered">covered</td></tr>
   </tbody>
 </table>
 </body>

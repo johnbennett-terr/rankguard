@@ -19,12 +19,12 @@ title_changed (default warning). The title is the strongest on-page ranking sign
 
 meta_description_changed (default info). The description is the search snippet.
 - Same facts and same product/topic, just rephrased -> keep info.
-- The description now describes a different product or page, contradicts the page's own title/H1/body, or is generic boilerplate -> escalate to warning (critical if it actively misrepresents what the page sells or says).
+- The description now describes a different product or page, contradicts the page's own title/H1/body or its previous description's facts, is identical to another page's description (see other_pages_with_identical_new_description), or is generic boilerplate -> escalate to warning (critical if it actively misrepresents what the page sells or says).
 
 heading_changed (default info or warning): same reasoning as title_changed, applied to the H1.
 
 content_loss (default warning). You get the text that was removed and the text that was added.
-- The removed text is boilerplate: repeated promotional banners, newsletter/subscribe calls to action, legal or shipping notices, navigation, text that also appears elsewhere on the site, or the same paragraph repeated -> downgrade to info. The article's substance is intact.
+- The removed text is boilerplate: repeated promotional banners, newsletter/subscribe calls to action, legal or copyright notices, navigation, text that also appears elsewhere on the site, or the same paragraph repeated -> downgrade to info. The article's substance is intact.
 - The removed text is the page's substance: instructions, steps, key facts, the core argument, or a large part of what makes the page answer its query -> keep warning, or escalate to critical when the page no longer delivers what its title promises.
 
 General rules:

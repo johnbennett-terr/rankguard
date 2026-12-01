@@ -33,3 +33,21 @@ Generated: 2026-12-01T08:31:39.978648+00:00
 - Precision: 100%
 - False positives: 0
 - Original 16 branches only: recall 16/16 (100%), precision 100%, false positives 0
+
+## LLM layer (Phase 6-7)
+
+### Judge (groq/openai/gpt-oss-20b)
+
+- Verdict accuracy: 6/6 (majority of 3 runs: 6/6)
+- Consistency (3 runs agree): 100%
+- Recall on the other branches with the judge on: 16/16
+- Cost: 18 calls, 30696+2585 tokens, ~$0.0031, 45.7s
+
+| Branch | Expected | Runs | Correct |
+|---|---|---|---|
+| judge-content-boilerplate-trim | info | info, info, info | yes |
+| judge-content-substance-cut | warning or critical | warning, warning, warning | yes |
+| judge-meta-rewrite-ok | info | info, info, info | yes |
+| judge-meta-wrong-product | warning or critical | warning, warning, warning | yes |
+| judge-title-keyword-lost | critical | critical, critical, critical | yes |
+| judge-title-reworded | info | info, info, info | yes |

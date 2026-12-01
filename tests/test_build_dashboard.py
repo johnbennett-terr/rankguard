@@ -88,3 +88,28 @@ def test_load_history_parses_jsonl(tmp_path):
 def test_svg_line_chart_never_crashes(values):
     svg = build_dashboard._svg_line_chart(values, color="#000")
     assert svg  # either an <svg> or the "no history" message
+
+
+def test_llm_cards_ok_and_blocked():
+    llm = {
+        "judge": {
+            "status": "ok",
+            "correct": 5,
+            "total": 6,
+            "consistency": 1.0,
+            "runs": 3,
+            "usage": {"cost_usd": 0.01},
+        },
+        "baseline": {"status": "ok", "top1": 19, "total": 21},
+        "agent": {"status": "blocked", "reason": "Mistral returned 402"},
+    }
+    html_out = build_dashboard.build_dashboard_html(TWO_RUN_HISTORY, llm)
+    assert "LLM layer (Phase 6-7)" in html_out
+    assert "Judge accuracy" in html_out and "5/6" in html_out
+    assert "Root cause top-1 (baseline)" in html_out and "19/21" in html_out
+    assert "Root cause top-1 (agent)" in html_out and "blocked" in html_out
+    assert "Patch fix rate" in html_out
+
+
+def test_no_llm_results_no_llm_section():
+    assert "LLM layer" not in build_dashboard.build_dashboard_html(TWO_RUN_HISTORY)

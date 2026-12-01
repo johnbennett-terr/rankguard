@@ -77,7 +77,58 @@ def _svg_line_chart(
     )
 
 
-def build_dashboard_html(history: list[dict]) -> str:
+def llm_cards(llm: dict | None) -> list[tuple[str, str, str]]:
+    """(label, value, note) cards for the Phase 6-7 layer from docs/eval-llm.json.
+    Blocked evals show "blocked" with the reason as a tooltip-free note."""
+    if not llm:
+        return []
+
+    def blocked(block: dict) -> tuple[str, str]:
+        return "blocked", str(block.get("reason", ""))[:80]
+
+    cards = []
+    judge = llm.get("judge")
+    if judge:
+        if judge.get("status") == "ok":
+            cards.append(
+                (
+                    "Judge accuracy",
+                    f"{judge['correct']}/{judge['total']}",
+                    f"{judge['consistency']:.0%} consistent over {judge['runs']} runs",
+                )
+            )
+        else:
+            cards.append(("Judge accuracy", *blocked(judge)))
+    agent, base = llm.get("agent"), llm.get("baseline")
+    if base and base.get("status") == "ok":
+        cards.append(("Root cause top-1 (baseline)", f"{base['top1']}/{base['total']}", "no LLM"))
+    if agent:
+        if agent.get("status") == "ok":
+            cards.append(
+                (
+                    "Root cause top-1 (agent)",
+                    f"{agent['top1']}/{agent['total']}",
+                    f"~${agent.get('cost_per_finding_usd', 0):.4f}/finding",
+                )
+            )
+        else:
+            cards.append(("Root cause top-1 (agent)", *blocked(agent)))
+    fixes = llm.get("patches_agent")
+    if fixes and fixes.get("status") == "ok":
+        cards.append(("Patch fix rate", f"{fixes['fixed_clean']}/{fixes['total']}", "agent"))
+    elif agent:
+        cards.append(("Patch fix rate", "blocked" if agent.get("status") != "ok" else "-", ""))
+    cost = sum(
+        (b.get("usage") or {}).get("cost_usd", 0.0)
+        for b in (judge or {}, agent or {})
+        if b.get("status") == "ok"
+    )
+    if judge or agent:
+        cards.append(("LLM cost / eval run", f"${cost:.4f}", "judge + agent"))
+    return cards
+
+
+def build_dashboard_html(history: list[dict], llm: dict | None = None) -> str:
     if not history:
         latest: dict = {
             "recall": 0.0,
@@ -139,6 +190,17 @@ def build_dashboard_html(history: list[dict]) -> str:
         f'<div class="card"><div class="label">{label}</div><div class="value">{value}</div></div>'
         for label, value in cards
     )
+    llm_cards_html = "".join(
+        f'<div class="card"><div class="label">{html.escape(label)}</div>'
+        f'<div class="value">{html.escape(value)}</div>'
+        f'<div class="note">{html.escape(note)}</div></div>'
+        for label, value, note in llm_cards(llm)
+    )
+    llm_section = (
+        f'<h2>LLM layer (Phase 6-7)</h2>\n<section class="cards">\n  {llm_cards_html}\n</section>'
+        if llm_cards_html
+        else ""
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -171,6 +233,7 @@ def build_dashboard_html(history: list[dict]) -> str:
   }}
   .card .label {{ color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }}
   .card .value {{ font-size: 1.6rem; font-weight: 700; }}
+  .card .note {{ color: var(--muted); font-size: 0.75rem; max-width: 14rem; }}
   table {{ width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.9rem; }}
   th, td {{ text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); }}
   th {{ color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }}
@@ -195,6 +258,8 @@ def build_dashboard_html(history: list[dict]) -> str:
 <section class="cards">
   {cards_html}
 </section>
+
+{llm_section}
 
 <section class="charts">
   <div class="chart">
@@ -232,7 +297,9 @@ def build_dashboard_html(history: list[dict]) -> str:
 
 def main() -> int:
     history = load_history(HISTORY_PATH)
-    html_out = build_dashboard_html(history)
+    llm_path = HISTORY_PATH.parent / "eval-llm.json"
+    llm = json.loads(llm_path.read_text(encoding="utf-8")) if llm_path.exists() else None
+    html_out = build_dashboard_html(history, llm)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(html_out, encoding="utf-8")
     print(f"wrote {OUTPUT_PATH} from {len(history)} history entries")

@@ -185,7 +185,7 @@ Extra rules for this round:
   *Done:* FakeClient tests for keep/downgrade/escalate and every failure path (bad JSON, timeout, budget).
 - [x] **T6.4** 6 judge fixture branches + expected.json with `expected_after_judge`.
   *Done:* each branch is one commit; schema test updated; deterministic eval still 16/16 on the original branches.
-- [ ] **T6.5** Judge eval (accuracy, 3-run consistency, cost) + dashboard cards.
+- [x] **T6.5** Judge eval (accuracy, 3-run consistency, cost) + dashboard cards.
   *Done:* eval-results.md reports judge accuracy; target >= 5/6. If below, iterate on the prompt (bump PROMPT_VERSION) at most 3 times, then record the result honestly.
 
 ## Phase 7 - Root-cause agent

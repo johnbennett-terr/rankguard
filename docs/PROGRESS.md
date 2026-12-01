@@ -983,6 +983,27 @@ the rule registry distinguishes page/site scope cleanly.
   rebuilt offline from those snapshots (22 files, baseline root causes
   attached; the demo-count test now expects one file per branch = 22).
 
+- **T6.5** done. `scripts/eval_llm.py judge` runs offline from the saved
+  snapshots: judges each judge-* branch 3 times with no cache (so the runs
+  are independent), scores the first run against `expected_after_judge`,
+  reports majority-vote accuracy and 3-run agreement, and re-checks recall
+  on the other 16 branches with the judge switched on. Results go to
+  `docs/eval-llm.json` and a "LLM layer" section of docs/eval-results.md
+  (eval.py preserves it when it rewrites the file); a blocked API is
+  recorded as "blocked" with the reason, never as a score. Before the run
+  I added one deterministic fact to the judge context â€” other pages whose
+  meta description/title is identical to the new value â€” and dropped
+  "shipping notices" from the boilerplate rubric (it would have misled on
+  a shipping post); PROMPT_VERSION stays judge-v1 since v1 had never run
+  live. **Live result on Groq gpt-oss-20b (effort low): 6/6 correct, 3/3
+  runs agree on every case (100% consistency), recall with the judge on
+  16/16, 18 calls, 30,696+2,585 tokens, ~$0.0031 estimated, 46 s.**
+  Rationales are on point (e.g. "Primary product name removed from
+  title", "Removed text is promotional boilerplate and repeated notices").
+  No prompt iteration was needed. Dashboard gains an "LLM layer" card row
+  (judge accuracy; root-cause baseline/agent top-1, patch fix rate and
+  cost when present).
+
 ## Questions
 
 - **T3.3, `hreflang_changed` doesn't check cross-page reciprocity:** PLAN

@@ -249,6 +249,27 @@ def test_content_loss_prompt_includes_removed_text():
     assert delta["added_text"] == ""
 
 
+def test_meta_prompt_lists_pages_with_identical_new_description():
+    a = make_page("/products/widget-a", meta_description="Sturdy everyday widget.")
+    d_before = make_page("/products/widget-d", meta_description="Industrial widget.")
+    d_after = make_page("/products/widget-d", meta_description="Sturdy everyday widget.")
+    head = make_site({"/products/widget-a": a, "/products/widget-d": d_after})
+    f = Finding(
+        rule_id="meta_description_changed",
+        page_path="/products/widget-d",
+        severity=Severity.INFO,
+        message="Meta description changed",
+        before="Industrial widget.",
+        after="Sturdy everyday widget.",
+        judgeable=True,
+    )
+    user = build_user_prompt("/products/widget-d", [(1, f)], d_before, d_after, head)
+    doc = json.loads(user.split("\n\nReturn ")[0][user.index("{") :])
+    assert doc["findings"][0]["other_pages_with_identical_new_description"] == [
+        "/products/widget-a"
+    ]
+
+
 def test_judge_response_schema_round_trip():
     r = JudgeResponse.model_validate({"verdicts": [_verdict()]})
     assert r.verdicts[0].new_severity == "critical"
