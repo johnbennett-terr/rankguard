@@ -26,7 +26,8 @@ def test_load_config_none_picks_up_rankguard_yml_in_cwd(tmp_path, monkeypatch):
     cfg = load_config(None)
     assert cfg.fail_on == "warning"
     assert cfg.llm.agent_model == "mistral-large-latest"
-    assert cfg.llm.judge_model == "mistral-small-latest"
+    assert cfg.llm.judge_model == "openai/gpt-oss-20b"
+    assert cfg.llm.provider == "groq"
 
 
 def test_repo_rankguard_yml_loads():

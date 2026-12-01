@@ -12,14 +12,17 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-# Estimated USD per 1M tokens (input, output). Estimates only - Mistral's
-# public price list; unknown models are priced like mistral-large so the
+# Estimated USD per 1M tokens (input, output). Estimates only - the
+# providers' public price lists; unknown models are priced like mistral-large so the
 # budget errs on the safe side.
 PRICES_PER_MTOK: dict[str, tuple[float, float]] = {
     "mistral-small-latest": (0.10, 0.30),
     "codestral-latest": (0.30, 0.90),
     "mistral-medium-latest": (0.40, 2.00),
     "mistral-large-latest": (2.00, 6.00),
+    # Groq (list prices; the free tier bills nothing, the meter still estimates)
+    "openai/gpt-oss-20b": (0.075, 0.30),
+    "openai/gpt-oss-120b": (0.15, 0.60),
     "fake-model": (1.00, 1.00),
 }
 _FALLBACK_PRICE = (2.00, 6.00)

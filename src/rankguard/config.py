@@ -16,8 +16,16 @@ VALID_FAIL_ON = ("critical", "warning", "never")
 class LLMConfig(BaseModel):
     """Phase 6/7 settings. Model ids live here, never in logic."""
 
-    judge_model: str = "mistral-small-latest"
-    agent_model: str = "codestral-latest"
+    provider: str = "groq"  # groq (default) | mistral
+    judge_model: str = "openai/gpt-oss-20b"
+    agent_model: str = "openai/gpt-oss-120b"
+    fallback_model: str = "qwen/qwen3.8-27b"  # for --llm-model comparison runs
+    # Reasoning models: effort per role, and a completion budget that leaves
+    # room for the reasoning plus the answer.
+    judge_reasoning_effort: str | None = "low"
+    agent_reasoning_effort: str | None = "medium"
+    judge_max_tokens: int = 4096
+    agent_max_tokens_per_turn: int = 8192
     max_calls_per_run: int = 30
     max_cost_usd_per_run: float = 0.50
     cache_dir: str = ".rankguard-cache"

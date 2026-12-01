@@ -146,7 +146,23 @@ def wait_for_http_200(url: str, timeout: float) -> bool:
     return False
 
 
+def port_in_use(port: int) -> bool:
+    import socket
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.settimeout(0.5)
+        return sock.connect_ex(("127.0.0.1", port)) == 0
+
+
 def start_server(variant: str, port: int) -> subprocess.Popen:
+    # A stale server on the port would answer the health check and get
+    # diffed instead of `variant` (happened once: every head snapshot was
+    # a leftover noindex-added server). Refuse instead of guessing.
+    if port_in_use(port):
+        raise RuntimeError(
+            f"port {port} is already in use (stale server? try `fixture.py down`); "
+            f"not starting {variant}"
+        )
     LOGS_DIR.mkdir(parents=True, exist_ok=True)
     log_path = LOGS_DIR / f"{variant}.log"
     log_file = open(log_path, "w", encoding="utf-8")

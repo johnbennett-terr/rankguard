@@ -3,10 +3,12 @@
 - `LLMClient` protocol: `complete_json` (structured output) and
   `chat_with_tools` (function calling). Everything above this layer (judge,
   root-cause agent) talks only to the protocol.
-- `MistralClient`: plain httpx against the Mistral chat-completions API
-  (no SDK dependency). Temperature 0, JSON mode, 30 s timeout, 2 retries
-  with backoff on 429/5xx. The API key is read from the environment / .env
-  and is never logged, repr'd, or put into an exception message.
+- `GroqClient` (default provider) and `MistralClient` (optional): plain
+  httpx against OpenAI-compatible chat-completions APIs (no SDK). JSON
+  mode, 30 s timeout, retries with backoff on 429/5xx (Groq also retries an
+  empty answer from a reasoning model). API keys (GROQ_API_KEY /
+  MISTRAL_API_KEY) are read from the environment / .env and are never
+  logged, repr'd, or put into an exception message.
 - `FakeClient`: replays scripted responses. Every unit test uses it.
 - `CachingClient`: wraps any client with the disk cache, so re-running the
   same PR costs nothing.
@@ -31,6 +33,7 @@ from rankguard.llm.cache import DiskCache, cache_key
 from rankguard.llm.usage import UsageMeter
 
 MISTRAL_URL = "https://api.mistral.ai/v1/chat/completions"
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 DEFAULT_TIMEOUT = 30.0
 DEFAULT_RETRIES = 2
 
@@ -183,13 +186,13 @@ def _parse_tool_calls(raw_calls: list[dict] | None) -> list[ToolCall]:
 # --------------------------------------------------------------------------- key
 
 
-def load_api_key() -> str | None:
-    """MISTRAL_API_KEY from the environment, falling back to ./.env.
+def load_api_key(env_name: str = "MISTRAL_API_KEY") -> str | None:
+    """`env_name` from the environment, falling back to ./.env.
 
     python-dotenv is used without overriding real env vars. The value is
     returned, never printed.
     """
-    key = os.environ.get("MISTRAL_API_KEY")
+    key = os.environ.get(env_name)
     if key:
         return key.strip() or None
     try:
@@ -197,7 +200,7 @@ def load_api_key() -> str | None:
 
         env_path = Path.cwd() / ".env"
         if env_path.exists():
-            value = dotenv_values(env_path).get("MISTRAL_API_KEY")
+            value = dotenv_values(env_path).get(env_name)
             if value and value.strip():
                 return value.strip()
     except Exception:  # noqa: BLE001 - a broken .env just means "no key"
@@ -205,11 +208,33 @@ def load_api_key() -> str | None:
     return None
 
 
-# --------------------------------------------------------------------------- Mistral
+# --------------------------------------------------------------------------- OpenAI-compatible
 
 
-class MistralClient:
-    """Real client. One instance per model; shares a UsageMeter with others."""
+def _content_text(message: dict) -> str | None:
+    content = message.get("content")
+    if isinstance(content, list):  # some APIs return content chunks
+        content = "".join(c.get("text", "") for c in content if isinstance(c, dict))
+    return content
+
+
+class _EmptyContent(Exception):
+    """Internal: a reasoning model spent its whole budget thinking."""
+
+
+class OpenAICompatibleClient:
+    """Chat-completions client shared by every provider (Mistral, Groq).
+
+    One instance per model; shares a UsageMeter with others. Retries with
+    exponential backoff (honouring Retry-After) on 429/5xx; subclasses can
+    also treat an empty answer as retryable. The key lives only in the
+    Authorization header: never in repr, logs or exception text.
+    """
+
+    provider = "openai-compatible"
+    url = ""
+    key_env = ""
+    max_retry_after_s = 10.0
 
     def __init__(
         self,
@@ -223,57 +248,75 @@ class MistralClient:
     ):
         self.model = model
         self.meter = meter or UsageMeter()
-        self._api_key = api_key or load_api_key()
+        self._api_key = api_key or load_api_key(self.key_env)
         if not self._api_key:
-            raise LLMUnavailable("MISTRAL_API_KEY is not set")
+            raise LLMUnavailable(f"{self.key_env} is not set")
         self._timeout = timeout
         self._retries = retries
         self._transport = transport
         self._sleep = sleep
 
     def __repr__(self) -> str:  # never include the key
-        return f"MistralClient(model={self.model!r})"
+        return f"{type(self).__name__}(model={self.model!r})"
 
-    def _post(self, body: dict) -> dict:
-        self.meter.check_budget()
+    # -- hooks for subclasses ---------------------------------------------
+    def _extra_body(self, kind: str) -> dict:
+        """Provider-specific request fields; kind is "json" or "tools"."""
+        return {}
+
+    def _retry_on_empty(self) -> bool:
+        return False
+
+    # -- transport ----------------------------------------------------------
+    def _backoff(self, attempt: int, retry_after: str | None) -> None:
+        try:
+            delay = min(float(retry_after), self.max_retry_after_s) if retry_after else 0.0
+        except ValueError:
+            delay = 0.0
+        self._sleep(max(delay, 1.0 * (2**attempt)))
+
+    def _post_once(self, body: dict) -> httpx.Response:
         headers = {
             "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json",
             "Accept": "application/json",
         }
+        try:
+            with httpx.Client(timeout=self._timeout, transport=self._transport) as http:
+                return http.post(self.url, json=body, headers=headers)
+        except httpx.TimeoutException:
+            raise LLMTimeout(f"{self.model} timed out after {self._timeout:.0f}s") from None
+        except httpx.HTTPError as exc:
+            # str(exc) for transport errors carries no headers; keep it short anyway.
+            raise LLMError(
+                f"network error talking to {self.provider}: {type(exc).__name__}"
+            ) from None
+
+    def _request(self, body: dict, needs_content: bool) -> dict:
+        """POST with retries. Returns the first choice's message."""
+        name = self.provider.capitalize()
         last_error: LLMError | None = None
         for attempt in range(self._retries + 1):
+            self.meter.check_budget()
             started = time.perf_counter()
-            try:
-                with httpx.Client(timeout=self._timeout, transport=self._transport) as http:
-                    resp = http.post(MISTRAL_URL, json=body, headers=headers)
-            except httpx.TimeoutException:
-                raise LLMTimeout(f"{self.model} timed out after {self._timeout:.0f}s") from None
-            except httpx.HTTPError as exc:
-                # str(exc) for transport errors carries no headers; keep it short anyway.
-                raise LLMError(f"network error talking to Mistral: {type(exc).__name__}") from None
+            resp = self._post_once(body)
             latency = time.perf_counter() - started
 
             if resp.status_code == 429 or resp.status_code >= 500:
-                last_error = LLMHTTPError(resp.status_code, f"Mistral returned {resp.status_code}")
+                last_error = LLMHTTPError(resp.status_code, f"{name} returned {resp.status_code}")
                 if attempt < self._retries:
-                    retry_after = resp.headers.get("retry-after")
-                    try:
-                        delay = min(float(retry_after), 10.0) if retry_after else 0.0
-                    except ValueError:
-                        delay = 0.0
-                    self._sleep(max(delay, 1.0 * (2**attempt)))
+                    self._backoff(attempt, resp.headers.get("retry-after"))
                     continue
                 raise last_error
             if resp.status_code >= 400:
                 detail = resp.text[:300].replace(self._api_key, "***")
                 raise LLMHTTPError(
-                    resp.status_code, f"Mistral returned {resp.status_code}: {detail}"
+                    resp.status_code, f"{name} returned {resp.status_code}: {detail}"
                 )
             try:
                 data = resp.json()
             except ValueError:
-                raise LLMBadResponse("Mistral returned non-JSON body") from None
+                raise LLMBadResponse(f"{name} returned non-JSON body") from None
             usage = data.get("usage") or {}
             self.meter.record(
                 model=self.model,
@@ -281,16 +324,23 @@ class MistralClient:
                 completion_tokens=int(usage.get("completion_tokens") or 0),
                 latency_s=latency,
             )
-            return data
+            try:
+                message = data["choices"][0]["message"]
+            except (KeyError, IndexError, TypeError):
+                raise LLMBadResponse("response had no choices") from None
+            empty = not (_content_text(message) or "").strip() and not message.get("tool_calls")
+            if needs_content and empty and self._retry_on_empty():
+                last_error = LLMBadResponse(
+                    f"{self.model} returned an empty answer (reasoning used the token budget)"
+                )
+                if attempt < self._retries:
+                    self._backoff(attempt, None)
+                    continue
+                raise last_error
+            return message
         raise last_error or LLMError("unreachable")
 
-    @staticmethod
-    def _message(data: dict) -> dict:
-        try:
-            return data["choices"][0]["message"]
-        except (KeyError, IndexError, TypeError):
-            raise LLMBadResponse("response had no choices") from None
-
+    # -- protocol -----------------------------------------------------------
     def complete_json(self, system: str, user: str, schema: type[T]) -> T:
         body = {
             "model": self.model,
@@ -300,25 +350,83 @@ class MistralClient:
                 {"role": "system", "content": system + json_instruction(schema)},
                 {"role": "user", "content": user},
             ],
+            **self._extra_body("json"),
         }
-        message = self._message(self._post(body))
-        content = message.get("content")
-        if isinstance(content, list):  # some models return content chunks
-            content = "".join(c.get("text", "") for c in content if isinstance(c, dict))
-        return parse_json_as(content, schema)
+        message = self._request(body, needs_content=True)
+        return parse_json_as(_content_text(message), schema)
 
     def chat_with_tools(self, messages: list[dict], tools: list[ToolSpec]) -> AssistantTurn:
-        body: dict[str, Any] = {"model": self.model, "temperature": 0, "messages": messages}
+        body: dict[str, Any] = {
+            "model": self.model,
+            "temperature": 0,
+            "messages": messages,
+            **self._extra_body("tools"),
+        }
         if tools:
             body["tools"] = [t.to_api() for t in tools]
             body["tool_choice"] = "auto"
-        message = self._message(self._post(body))
-        content = message.get("content")
-        if isinstance(content, list):
-            content = "".join(c.get("text", "") for c in content if isinstance(c, dict))
+        message = self._request(body, needs_content=True)
         return AssistantTurn(
-            content=content, tool_calls=_parse_tool_calls(message.get("tool_calls"))
+            content=_content_text(message),
+            tool_calls=_parse_tool_calls(message.get("tool_calls")),
         )
+
+
+class MistralClient(OpenAICompatibleClient):
+    """Optional provider (llm.provider: mistral)."""
+
+    provider = "mistral"
+    url = MISTRAL_URL
+    key_env = "MISTRAL_API_KEY"
+
+
+class GroqClient(OpenAICompatibleClient):
+    """Default provider (llm.provider: groq), OpenAI-compatible API.
+
+    The configured models are reasoning models: `reasoning_effort` controls
+    how long they think and `max_tokens` must leave room for the reasoning
+    plus the answer. When the reasoning eats the whole budget the answer
+    comes back empty; that is retried like a 429. Free-tier rate limits
+    answer 429 with a Retry-After header, honoured up to 30 s.
+    """
+
+    provider = "groq"
+    url = GROQ_URL
+    key_env = "GROQ_API_KEY"
+    max_retry_after_s = 30.0
+
+    def __init__(
+        self,
+        model: str,
+        meter: UsageMeter | None = None,
+        reasoning_effort: str | None = "low",
+        max_tokens: int = 4096,
+        retries: int = 4,
+        **kwargs,
+    ):
+        super().__init__(model, meter, retries=retries, **kwargs)
+        self.reasoning_effort = reasoning_effort
+        self.max_tokens = max_tokens
+
+    def _extra_body(self, kind: str) -> dict:
+        body: dict[str, Any] = {"max_completion_tokens": self.max_tokens}
+        if self.reasoning_effort:
+            body["reasoning_effort"] = self.reasoning_effort
+        return body
+
+    def _retry_on_empty(self) -> bool:
+        return True
+
+
+PROVIDERS: dict[str, type[OpenAICompatibleClient]] = {
+    "groq": GroqClient,
+    "mistral": MistralClient,
+}
+
+
+def provider_key_available(provider: str) -> bool:
+    cls = PROVIDERS.get(provider)
+    return bool(cls and load_api_key(cls.key_env))
 
 
 # --------------------------------------------------------------------------- Fake
@@ -450,9 +558,24 @@ def make_client(
     meter: UsageMeter,
     cache_dir: str | Path | None = ".rankguard-cache",
     prompt_version: str = "",
+    provider: str = "groq",
+    reasoning_effort: str | None = None,
+    max_tokens: int | None = None,
 ) -> LLMClient:
-    """Real Mistral client (+ disk cache). Raises LLMUnavailable with no key."""
-    client: LLMClient = MistralClient(model=model, meter=meter)
+    """Real provider client (+ disk cache). Raises LLMUnavailable with no key."""
+    cls = PROVIDERS.get(provider)
+    if cls is None:
+        raise LLMUnavailable(f"unknown llm.provider {provider!r}")
+    if cls is GroqClient:
+        client: LLMClient = GroqClient(
+            model=model,
+            meter=meter,
+            reasoning_effort=reasoning_effort,
+            max_tokens=max_tokens or 4096,
+        )
+    else:
+        client = cls(model=model, meter=meter)
     if cache_dir:
-        client = CachingClient(client, DiskCache(cache_dir), prompt_version=prompt_version)
+        version = f"{provider}:{reasoning_effort}:{prompt_version}"
+        client = CachingClient(client, DiskCache(cache_dir), prompt_version=version)
     return client

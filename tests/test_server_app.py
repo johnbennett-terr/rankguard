@@ -33,13 +33,15 @@ def test_healthz_ok():
 
 
 def test_healthz_reports_llm_unavailable_without_key(monkeypatch):
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.delenv("MISTRAL_API_KEY", raising=False)
     response = client.get("/healthz")
     assert response.json()["llm"] == "unavailable"
 
 
 def test_healthz_reports_llm_available_with_key(monkeypatch):
-    monkeypatch.setenv("MISTRAL_API_KEY", "dummy-test-key")
+    # default provider is groq (Round 3 provider switch)
+    monkeypatch.setenv("GROQ_API_KEY", "dummy-test-key")
     response = client.get("/healthz")
     assert response.json()["llm"] == "available"
 
@@ -126,6 +128,7 @@ def test_api_diff_validation_error_on_missing_fields():
 def test_dummy_mistral_key_never_appears_in_any_response(monkeypatch, demo_dir):
     dummy_key = "mstrl_dummy_test_key_should_never_leak"
     monkeypatch.setenv("MISTRAL_API_KEY", dummy_key)
+    monkeypatch.setenv("GROQ_API_KEY", dummy_key + "_groq")
     (demo_dir / "title-removed.json").write_text(
         '{"slug": "title-removed", "description": "d", "findings": [], "html": "<p></p>"}',
         encoding="utf-8",
@@ -141,4 +144,4 @@ def test_dummy_mistral_key_never_appears_in_any_response(monkeypatch, demo_dir):
         ),
     ]
     for response in responses:
-        assert dummy_key not in response.text
+        assert dummy_key not in response.text  # also covers the _groq variant

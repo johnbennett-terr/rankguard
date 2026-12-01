@@ -1,6 +1,9 @@
 # Phases 6-7 - The agentic layer
 
-Status: DRAFT for human review. Decisions marked **[DECIDE]** need sign-off
+Status: APPROVED 2026-12-01 (defaults accepted). **Provider changed to Groq on
+2026-12-01 - see "Provider" below; Mistral remains an optional provider.**
+
+Original status: DRAFT for human review. Decisions marked **[DECIDE]** need sign-off
 before implementation; defaults are given so work can start if approved as-is.
 
 The deterministic pipeline (Phases 1-5) answers *"what changed?"*.
@@ -24,7 +27,15 @@ class LLMClient(Protocol):
     def complete_json(self, system: str, user: str, schema: type[BaseModel]) -> BaseModel: ...
     def chat_with_tools(self, messages: list[dict], tools: list[ToolSpec]) -> AssistantTurn: ...
 ```
-- `MistralClient`: reads `MISTRAL_API_KEY` from env/.env; temperature 0;
+- **Provider (changed 2026-12-01):** `GroqClient` is the default
+  (`llm.provider: groq`, `GROQ_API_KEY`, OpenAI-compatible API at
+  `https://api.groq.com/openai/v1`); Mistral's free plan no longer includes
+  API access. Both share one OpenAI-compatible client. The Groq models are
+  reasoning models: `reasoning_effort` per role (judge low, agent medium),
+  `max_completion_tokens` sized for reasoning + answer, empty answers
+  retried, 429s retried with backoff honouring Retry-After (free-tier
+  rate limits).
+- `MistralClient` (optional, `llm.provider: mistral`): reads `MISTRAL_API_KEY` from env/.env; temperature 0;
   JSON mode for structured output; 30 s timeout; 2 retries with backoff on
   429/5xx; records tokens in and out per call.
 - `FakeClient`: replays scripted responses. **All unit tests use it** - no
@@ -35,9 +46,12 @@ class LLMClient(Protocol):
 ### Models **[DECIDE]**
 | Use | Default | Why |
 |---|---|---|
-| Judge (Phase 6) | `mistral-small-latest` | Short, classification-style calls; cheap enough to run on every PR |
-| Root-cause agent (Phase 7) | `codestral-latest` | Mistral's code model; reads JSX/TS and writes diffs |
-| Fallback for both | `mistral-large-latest` | Behind `--llm-model`, for comparison runs |
+| Judge (Phase 6) | `openai/gpt-oss-20b` (Groq, reasoning_effort low) | Short, classification-style calls; free tier |
+| Root-cause agent (Phase 7) | `openai/gpt-oss-120b` (Groq, reasoning_effort medium) | Stronger model for reading JSX/TS, tool calling and writing diffs |
+| Fallback for both | `qwen/qwen3.8-27b` (Groq) | Behind `--llm-model`, for comparison runs |
+
+Superseded Mistral defaults (still usable with `llm.provider: mistral`):
+judge `mistral-small-latest`, agent `codestral-latest`, fallback `mistral-large-latest`.
 
 Model ids live in `rankguard.yml` (`llm.judge_model`, `llm.agent_model`),
 never hard-coded in logic.
@@ -148,7 +162,7 @@ anything.
 | `get_snapshot(page_path, side, field)` | The crawled value on base or head (e.g. the canonical tag) |
 
 Paths are resolved and rejected if they escape `repo_path`. No shell, no
-network except the Mistral API.
+network except the configured LLM provider's API.
 
 `map_route` is deterministic code and the agent's strongest hint;
 framework support starts with Next.js App Router only **[DECIDE]**.
@@ -197,7 +211,7 @@ Using `culprit_files` from all 16 (+6 judge) expected.json files:
 - Reports: judge badge + rationale; "Likely cause" section with file:line
   links, explanation and the patch in a collapsible diff block.
 - GitHub Action: inputs `llm: true|false`, `explain: true|false`; secret
-  `MISTRAL_API_KEY` passed via `env`. Single-file patches posted as GitHub
+  `GROQ_API_KEY` (or `MISTRAL_API_KEY`) passed via `env`. Single-file patches posted as GitHub
   suggestion blocks.
 - Playground **[DECIDE]**: default = demo mode shows precomputed judge and
   root-cause results; live `/api/diff` runs the judge only (no repo exists
@@ -210,7 +224,7 @@ Using `culprit_files` from all 16 (+6 judge) expected.json files:
 ## Task breakdown (to copy into TASKS.md once approved)
 
 ### Phase 6
-- **T6.1** LLMClient protocol, MistralClient, FakeClient, UsageMeter, cache, budget. Unit tests with FakeClient only.
+- **T6.1** LLMClient protocol, GroqClient (default) + MistralClient, FakeClient, UsageMeter, cache, budget. Unit tests with FakeClient only.
 - **T6.2** `Finding.judgeable` + rules mark candidates; guardrail test that non-judgeable findings never reach the judge.
 - **T6.3** Judge prompt + `JudgeVerdict` schema + judge integration (`--llm`), report rendering.
 - **T6.4** 6 judge fixture branches + expected.json (`expected_after_judge`).
@@ -219,7 +233,7 @@ Using `culprit_files` from all 16 (+6 judge) expected.json files:
 ### Phase 7
 - **T7.1** Read-only tool layer + path sandbox + `map_route` (Next.js App Router), with tests incl. path-escape attempts.
 - **T7.2** Deterministic baseline ranker + eval of top-1/top-3 on all branches.
-- **T7.3** Agent loop with Mistral tool calling, step/token caps, `RootCause` output; FakeClient tests with scripted tool sequences.
+- **T7.3** Agent loop with provider tool calling (Groq by default), step/token caps, `RootCause` output; FakeClient tests with scripted tool sequences.
 - **T7.4** Patch validation (`git apply --check`) + eval apply/fix rate via temporary worktrees.
 - **T7.5** CLI `--explain`, report sections, Action inputs, PR suggestion blocks.
 - **T7.6** Eval + dashboard: agent vs baseline, cost per finding.

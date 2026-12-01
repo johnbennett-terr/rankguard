@@ -21,8 +21,7 @@ from pydantic import BaseModel
 
 from rankguard.config import load_config
 from rankguard.diff import diff_site
-from rankguard.llm.cache import DiskCache
-from rankguard.llm.client import CachingClient, LLMError, MistralClient, load_api_key
+from rankguard.llm.client import PROVIDERS, LLMError, make_client, provider_key_available
 from rankguard.llm.usage import UsageMeter
 from rankguard.report.html import render_html
 from rankguard.server import guard
@@ -54,17 +53,26 @@ class DiffRequest(BaseModel):
 
 def _build_playground_judge_client(meter: UsageMeter):
     """Judge client for one playground job, or None when no key is configured.
-    Short timeout, no retries: the whole job must stay near the 45 s budget.
+    Short timeout, few retries: the whole job must stay near the 45 s budget.
     Tests monkeypatch this."""
-    if not load_api_key():
-        return None
     cfg = load_config(None)
+    if not provider_key_available(cfg.llm.provider):
+        return None
     from rankguard.llm.judge import PROMPT_VERSION
 
-    client = MistralClient(
-        model=cfg.llm.judge_model, meter=meter, timeout=PLAYGROUND_LLM_TIMEOUT_S, retries=0
+    client = make_client(
+        cfg.llm.judge_model,
+        meter,
+        cache_dir=cfg.llm.cache_dir,
+        prompt_version=PROMPT_VERSION,
+        provider=cfg.llm.provider,
+        reasoning_effort=cfg.llm.judge_reasoning_effort,
+        max_tokens=cfg.llm.judge_max_tokens,
     )
-    return CachingClient(client, DiskCache(cfg.llm.cache_dir), prompt_version=PROMPT_VERSION)
+    inner = getattr(client, "inner", client)
+    inner._timeout = PLAYGROUND_LLM_TIMEOUT_S
+    inner._retries = 1
+    return client
 
 
 def _run_playground_judge(findings, base_site, head_site) -> dict:
@@ -104,11 +112,16 @@ async def unhandled_exception_handler(_request: Request, _exc: Exception) -> JSO
     return JSONResponse(status_code=500, content={"error": "Internal error"})
 
 
+def _llm_key_in_env() -> bool:
+    cls = PROVIDERS.get(load_config(None).llm.provider)
+    return bool(cls and os.environ.get(cls.key_env))
+
+
 @app.get("/healthz")
 async def healthz() -> dict:
     return {
         "status": "ok",
-        "llm": "available" if os.environ.get("MISTRAL_API_KEY") else "unavailable",
+        "llm": "available" if _llm_key_in_env() else "unavailable",
     }
 
 

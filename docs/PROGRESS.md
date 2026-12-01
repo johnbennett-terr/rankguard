@@ -938,6 +938,31 @@ the rule registry distinguishes page/site scope cleanly.
   none of stdout/JSON/MD/HTML or the playground response. 34 new tests,
   `uv run pytest` -> 405 passed.
 
+- **T6.1** live smoke now **passes on Groq** (provider switch requested by
+  the human mid-run, since Mistral's free plan has no API access). The
+  Mistral-specific client became `OpenAICompatibleClient` with two
+  subclasses: `GroqClient` (default; `GROQ_API_KEY`; sends
+  `reasoning_effort` + `max_completion_tokens`; retries an empty answer â€”
+  a reasoning model that spent its whole budget thinking â€” like a 429;
+  honours Retry-After up to 30 s, 4 retries, for free-tier rate limits) and
+  `MistralClient` (optional, unchanged behaviour). `llm.provider` in
+  rankguard.yml (default `groq`); models judge `openai/gpt-oss-20b`
+  (effort low, 4096 tokens), agent `openai/gpt-oss-120b` (effort medium,
+  8192 tokens/turn), fallback `qwen/qwen3.8-27b`; Groq list prices added to
+  the meter (the free tier bills $0; estimates are still tracked). The
+  cache key now includes provider + effort. Playground `/healthz` and
+  judge client follow the configured provider. `pytest -m llm -s`: 3/3 â€”
+  JSON mode on gpt-oss-20b (257+121 tokens), a correct `read_file` tool
+  call on gpt-oss-120b (132+42), JSON on qwen3.8-27b (149+32); ledger
+  total so far ~$0.002 estimated. 12 new GroqClient tests (request shape,
+  empty-answer retry, Retry-After cap, key never in errors/repr, provider
+  selection). claude.md + docs/phase6-7-spec.md record the change; the
+  Action/example workflow now pass `GROQ_API_KEY`. Also found why the
+  first T6.4 eval run scored 1/22: a `fixture.py up noindex-added` from a
+  previous session was still holding ports 3000/3001, so every "head" was
+  that stale server. Stopped it with `fixture.py down`, and
+  `fixture.start_server` now refuses to start on a busy port.
+
 ## Questions
 
 - **T3.3, `hreflang_changed` doesn't check cross-page reciprocity:** PLAN

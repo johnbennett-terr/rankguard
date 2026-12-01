@@ -172,9 +172,12 @@ Extra rules for this round:
 - If codestral-latest is not available on this key (first real call fails
   with an auth/model error), switch agent_model to mistral-large-latest in
   rankguard.yml, note it in PROGRESS.md, and continue.
+- **Provider change (human, 2026-12-01):** Mistral's free plan has no API access.
+  Provider is now Groq (GROQ_API_KEY): judge openai/gpt-oss-20b (effort low), agent
+  openai/gpt-oss-120b (effort medium), fallback qwen/qwen3.8-27b. Mistral stays optional.
 
 ## Phase 6 - Judge
-- [ ] **T6.1** PARTIAL - code + unit tests done; live smoke BLOCKED: Mistral returns 402 billing_no_api_budget_configured for every model (see PROGRESS Questions). LLMClient, MistralClient, FakeClient, UsageMeter, cache, budget (spec "Shared foundation").
+- [x] **T6.1** (provider switched to Groq 2026-12-01 at the human's request after Mistral returned 402 for every call; live smoke passes on Groq) LLMClient, MistralClient, FakeClient, UsageMeter, cache, budget (spec "Shared foundation").
   *Done:* unit tests pass with FakeClient; one `-m llm` smoke test makes a single real call to each model and prints token usage.
 - [x] **T6.2** `Finding.judgeable` + rules mark candidates + guardrail test.
   *Done:* test proves non-judgeable rule findings never reach the judge.

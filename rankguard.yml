@@ -5,13 +5,19 @@ ignore_rules: []
 low_traffic_clicks: 10
 high_traffic_clicks: 1000
 
-# Phase 6/7 LLM layer (used only with --llm / --explain and a MISTRAL_API_KEY).
+# Phase 6/7 LLM layer (used only with --llm / --explain and an API key).
 llm:
-  judge_model: mistral-small-latest
-  agent_model: codestral-latest
+  provider: groq            # groq (GROQ_API_KEY, default) | mistral (MISTRAL_API_KEY)
+  judge_model: openai/gpt-oss-20b
+  agent_model: openai/gpt-oss-120b
+  fallback_model: qwen/qwen3.8-27b
+  judge_reasoning_effort: low
+  agent_reasoning_effort: medium
+  judge_max_tokens: 4096          # reasoning + answer
+  agent_max_tokens_per_turn: 8192 # reasoning + answer, per agent turn
   max_calls_per_run: 30
   max_cost_usd_per_run: 0.50
   cache_dir: .rankguard-cache
   judge_batch_size: 5
   agent_max_tool_calls: 8
-  agent_max_tokens: 40000
+  agent_max_tokens: 40000         # total per finding, across turns

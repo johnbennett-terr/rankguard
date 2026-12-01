@@ -19,7 +19,9 @@ Log every session in docs/PROGRESS.md.**
 - Rule ids are snake_case names (e.g. `canonical_changed`). Severities: critical / warning / info.
 - Production domain for the fixture: https://fixture.rankguard.dev (single constant).
   Base host, head host and production domain all normalize to the same path space.
-- LLM provider: Mistral, key in `.env` as MISTRAL_API_KEY (never committed, never printed).
+- LLM provider: **Groq** (changed 2026-12-01, see Round 3 below), key in `.env` as GROQ_API_KEY.
+  Mistral (MISTRAL_API_KEY) stays available as an optional provider. Keys are never committed,
+  never printed.
   LLM features are Phase 6-7 and are NOT part of the overnight run.
 - No traffic data yet: Phase 5 uses a synthetic CSV.
 
@@ -68,5 +70,18 @@ See docs/TASKS.md checkboxes.
 - Playground backend: FastAPI via `rankguard serve`. It fetches user-supplied URLs,
   so server/guard.py SSRF protections are mandatory and must not be relaxed
   except via RANKGUARD_ALLOW_PRIVATE=1 for local dev.
-- Mistral key stays server-side only; never sent to the browser, logged, or returned.
+- LLM API keys (GROQ_API_KEY, MISTRAL_API_KEY) stay server-side only; never sent to the browser,
+  logged, or returned.
 - Hosting target for the playground: Render (deploy is done by the human).
+
+## Round 3 decisions (2026-12-01)
+- Provider switch: Mistral's free plan no longer includes API access (every call returned
+  402 `billing_no_api_budget_configured`). Default provider is now **Groq** (free tier,
+  OpenAI-compatible API at https://api.groq.com/openai/v1, key GROQ_API_KEY). `llm.provider`
+  in rankguard.yml selects `groq` (default) or `mistral`; both share one OpenAI-compatible
+  client (`llm/client.py`), MistralClient is kept as an optional provider.
+- Models: judge = `openai/gpt-oss-20b` (reasoning_effort low), agent = `openai/gpt-oss-120b`
+  (reasoning_effort medium), fallback = `qwen/qwen3.8-27b`. They are reasoning models:
+  `max_completion_tokens` leaves room for reasoning + answer (judge 4096, agent 8192 per turn),
+  and an empty answer is retried like a 429. 429s back off honouring Retry-After (<= 30 s).
+- Same secret rules as before apply to GROQ_API_KEY (never printed, logged, returned, committed).
