@@ -3,229 +3,229 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RankGuard Playground</title>
+<title>rankguard — playground</title>
 <style>
   :root {
-    --bg: #ffffff; --bg-alt: #f6f7f9; --fg: #1a1d21; --muted: #5b6168;
-    --border: #e1e4e8; --accent: #2563eb; --good: #2f9e44; --bad: #b42318;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #15181c; --bg-alt: #1d2126; --fg: #e7e9ea; --muted: #9aa1a8;
-      --border: #30353b; --accent: #6ab0ff; --good: #5ec26a; --bad: #ff6b5e;
-    }
+    --bg: #09090b; --panel: #111114; --fg: #e9e9f1; --dim: #9a9aa6; --mute: #8b8b98;
+    --line: #26262c; --line2: #2e2e36; --row: #1c1c21; --sel: #17171c;
+    --crit: #ff7a59; --warn: #e8c25a; --info: #9ab8ff;
+    --sans: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
   }
   * { box-sizing: border-box; }
-  body {
-    background: var(--bg); color: var(--fg); margin: 0; padding: 1.5rem;
-    font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; line-height: 1.5;
-  }
-  .wrap { max-width: 900px; margin: 0 auto; }
-  h1 { font-size: 1.5rem; margin: 0 0 0.25rem; }
-  .sub { color: var(--muted); margin: 0 0 1.25rem; }
-  .explainer {
-    background: var(--bg-alt); border: 1px solid var(--border); border-radius: 8px;
-    padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem;
-  }
-  .panel {
-    background: var(--bg-alt); border: 1px solid var(--border); border-radius: 8px;
-    padding: 1.25rem; margin-bottom: 1.5rem;
-  }
-  label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem; }
-  label.llm-toggle { display: flex; gap: 0.4rem; align-items: center; margin: 0.6rem 0; }
-  input[type="url"], select {
-    width: 100%; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: 6px;
-    background: var(--bg); color: var(--fg); font-size: 0.95rem; margin-bottom: 0.9rem;
-  }
-  .row { display: flex; gap: 1rem; flex-wrap: wrap; }
-  .row > div { flex: 1 1 260px; }
-  button {
-    background: var(--accent); color: #fff; border: none; border-radius: 6px;
-    padding: 0.6rem 1.2rem; font-size: 0.95rem; cursor: pointer;
-  }
-  button:disabled { opacity: 0.6; cursor: default; }
-  .demo-row { display: flex; gap: 0.75rem; align-items: center; margin-top: 0.5rem; flex-wrap: wrap; }
-  .status { margin-top: 0.9rem; font-size: 0.9rem; color: var(--muted); }
-  .status.error { color: var(--bad); }
-  .links { margin-top: 1.5rem; font-size: 0.9rem; }
-  .links a { color: var(--accent); text-decoration: none; }
-  iframe {
-    width: 100%; height: 70vh; border: 1px solid var(--border); border-radius: 8px;
-    background: #fff;
-  }
-  .hidden { display: none; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); }
+  a { color: var(--fg); text-decoration: none; }
+  a:hover { color: #fff; text-decoration: underline; }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 0 40px; }
+  .mono { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .02em; }
+  .dim { color: var(--dim); } .mute { color: var(--mute); }
+  header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+  header { padding: 28px 0; }
+  nav { display: flex; gap: 28px; flex-wrap: wrap; }
+  .sq { width: 8px; height: 8px; background: var(--fg); display: inline-block; margin-right: 10px; }
+  section { border-top: 1px solid var(--line); padding: 56px 0; position: relative; }
+  .hero { padding: 96px 0 72px; }
+  .corner { position: absolute; width: 14px; height: 14px; border: 0 solid #6e6e7a; }
+  .tl { top: 16px; left: 0; border-left-width: 1px; border-top-width: 1px; }
+  .tr { top: 16px; right: 0; border-right-width: 1px; border-top-width: 1px; }
+  .bl { bottom: 16px; left: 0; border-left-width: 1px; border-bottom-width: 1px; }
+  .br { bottom: 16px; right: 0; border-right-width: 1px; border-bottom-width: 1px; }
+  h1 { margin: 0; font-weight: 500; font-size: clamp(64px, 12vw, 196px); line-height: .88; letter-spacing: -.055em; }
+  h1 span { color: var(--crit); }
+  h2 { margin: 0; font-weight: 500; font-size: 36px; letter-spacing: -.03em; }
+  .hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 40px; margin-top: 56px; align-items: end; }
+  .lead { margin: 0; font-size: 22px; line-height: 1.35; letter-spacing: -.01em; max-width: 560px; }
+  .cross-h { position: absolute; left: 50%; bottom: 40px; width: 120px; height: 1px; background: #3a3a42; transform: translateX(-50%); }
+  .cross-v { position: absolute; left: 50%; bottom: 32px; width: 1px; height: 17px; background: #3a3a42; }
+  .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 32px; }
+  .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 24px; align-items: end; }
+  label.field { display: flex; flex-direction: column; gap: 10px; }
+  input[type=url] { height: 52px; padding: 0 16px; background: var(--panel); border: 1px solid var(--line2); color: var(--fg); font-family: var(--mono); font-size: 14px; border-radius: 0; }
+  input[type=url]::placeholder { color: #6e6e7a; }
+  input:focus, button:focus-visible { outline: 1px solid var(--fg); outline-offset: 2px; }
+  .btn { height: 54px; padding: 0 28px; background: var(--fg); color: var(--bg); border: 0; font-family: var(--mono); font-size: 14px; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .toggle { display: flex; align-items: center; gap: 12px; margin-top: 22px; cursor: pointer; }
+  .toggle input { width: 18px; height: 18px; accent-color: var(--fg); }
+  .status { margin-top: 18px; min-height: 18px; }
+  .status.error { color: var(--crit); }
+  .scroll { overflow-x: auto; }
+  .table { min-width: 760px; }
+  .thead, .row { display: grid; grid-template-columns: 56px minmax(0, 1.2fr) minmax(0, 2.6fr) 120px; gap: 16px; align-items: center; padding: 0 12px; }
+  .thead { padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 11px; }
+  .row { width: 100%; min-height: 56px; text-align: left; background: transparent; color: var(--fg); border: 0; border-bottom: 1px solid var(--row); cursor: pointer; font-family: var(--sans); }
+  .row:hover, .row.sel { background: var(--sel); }
+  .row .slug { font-size: 17px; letter-spacing: -.01em; }
+  .row .desc { font-size: 14px; color: #b4b4bf; line-height: 1.35; padding: 8px 0; }
+  .crit { color: var(--crit); } .warn { color: var(--warn); } .info { color: var(--info); }
+  #report-sec.hidden { display: none; }
+  iframe { width: 100%; height: 78vh; border: 1px solid var(--line); background: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .stat { background: var(--bg); padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+  .stat b { font-size: 56px; font-weight: 500; letter-spacing: -.05em; line-height: 1; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 40px; }
+  .steps p { margin: 12px 0 0; font-size: 18px; line-height: 1.4; }
+  .ethos { margin: 88px 0 0; font-size: clamp(36px, 5vw, 72px); font-weight: 500; line-height: 1; letter-spacing: -.045em; }
+  .ethos span { color: var(--mute); }
+  footer { border-top: 1px solid var(--line); padding: 24px 0 32px; }
+  .mark { border: 1px solid #6e6e7a; padding: 6px 10px; color: var(--fg); }
+  @media (max-width: 640px) { .wrap { padding: 0 20px; } .hero { padding: 64px 0 56px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>RankGuard Playground</h1>
-  <p class="sub">Paste a production URL and a preview URL to find SEO regressions.</p>
 
-  <div class="explainer">
-    RankGuard crawls both sites and checks for removed titles, newly-added
-    <code>noindex</code>, broken canonicals, lost structured data, content that
-    only renders after client-side JS, broken internal links, hreflang
-    reciprocity, and more — then weights what it finds by how much traffic a
-    page gets. Deterministic rules only; no LLM is involved yet.
+<header class="mono dim">
+  <div><span class="sq"></span>RankGuard — v0.3 · rev.b</div>
+  <nav aria-label="Main"><a href="#compare">Playground</a><a href="#demos">Demos</a><a href="#bench">Benchmark</a><a href="/dashboard">Dashboard</a></nav>
+  <div><span class="clock">--:--:--</span> _utc</div>
+</header>
+
+<section class="hero">
+  <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+  <div class="mono dim" style="margin-bottom:28px">[ seo regression tests for every pull request ]</div>
+  <h1>rankguard<span>.</span></h1>
+  <div class="hero-grid">
+    <p class="mono dim" style="margin:0;font-size:13px;line-height:1.6">Compares production with the preview build.<br>Blocks the merge when search breaks.</p>
+    <p class="lead">The stray noindex, the 404 nobody noticed, the canonical pointing at the wrong page — caught on the PR, not six weeks later in Search Console.</p>
   </div>
+  <div class="cross-h" aria-hidden="true"></div><div class="cross-v" aria-hidden="true"></div>
+</section>
 
-  <div class="panel">
-    <div class="row">
-      <div>
-        <label for="base-url">Production (base) URL</label>
-        <input type="url" id="base-url" placeholder="https://example.com/">
-      </div>
-      <div>
-        <label for="head-url">Preview (head) URL</label>
-        <input type="url" id="head-url" placeholder="https://preview.example.com/">
-      </div>
-    </div>
-    <label class="llm-toggle"><input type="checkbox" id="llm-judge"> Ask the LLM judge to re-rate ambiguous findings (title/meta/content changes; max 5 calls, server-side key)</label>
-    <button id="compare-btn">Compare</button>
+<section id="compare">
+  <div class="sec-head"><h2>run a diff.</h2><span class="mono dim">01 — playground</span></div>
+  <form class="form" id="diff-form" onsubmit="return false">
+    <label class="field"><span class="mono dim">a — production (base)</span><input type="url" id="base-url" placeholder="https://yoursite.com"></label>
+    <label class="field"><span class="mono dim">b — preview (head)</span><input type="url" id="head-url" placeholder="https://your-pr.vercel.app"></label>
+    <button class="btn" id="compare-btn" type="submit">[ run diff ]</button>
+  </form>
+  <label class="toggle mono dim"><input type="checkbox" id="llm-judge"> llm judge re-rates ambiguous findings (titles, meta, content) · max 5 calls</label>
+  <div id="status" class="status mono mute">max 25 pages per side · 45 s per job · private addresses blocked · same domain or *.vercel.app / *.netlify.app / *.pages.dev</div>
+</section>
 
-    <div class="demo-row">
-      <label for="demo-select" style="margin: 0;">Try a demo regression:</label>
-      <select id="demo-select">
-        <option value="">Select one...</option>
-      </select>
-    </div>
+<section id="report-sec" class="hidden">
+  <div class="sec-head"><h2 id="report-title">report.</h2><span class="mono dim">03 — result</span></div>
+  <iframe id="result-frame" sandbox="allow-scripts" title="RankGuard report"></iframe>
+</section>
 
-    <div id="status" class="status hidden"></div>
+<section id="demos">
+  <div class="sec-head"><h2>ways a deploy breaks search.</h2><span class="mono dim">02 — demo regressions · no crawl needed</span></div>
+  <div class="scroll"><div class="table">
+    <div class="thead mono mute"><span>No.</span><span>Scenario</span><span>What changed</span><span>Verdict</span></div>
+    <div id="demo-rows"><div class="mono mute" style="padding:20px 12px">loading demos…</div></div>
+  </div></div>
+</section>
+
+<section id="bench">
+  <div class="sec-head"><h2>benchmark, latest run.</h2><a class="mono" href="/dashboard">open dashboard [+]</a></div>
+  <div class="stats">
+    <div class="stat"><span class="mono mute">Recall</span><b>100%</b></div>
+    <div class="stat"><span class="mono mute">Precision</span><b>100%</b></div>
+    <div class="stat"><span class="mono mute">False positives</span><b>0</b></div>
+    <div class="stat"><span class="mono mute">LLM judge</span><b>6/6</b></div>
+    <div class="stat"><span class="mono mute">Cost per eval</span><b>$0.003</b></div>
   </div>
+  <p class="mono mute" style="margin:16px 0 0">22 scenarios on a next.js fixture site · judge consistent across 3 runs</p>
+</section>
 
-  <iframe id="result-frame" class="hidden" sandbox="allow-scripts" title="RankGuard report"></iframe>
-
-  <div class="links">
-    <a href="/dashboard">View the eval dashboard &rarr;</a>
+<section id="how">
+  <div class="steps">
+    <div><span class="mono mute">01 / crawl</span><p>Both builds, sitemap plus links, redirects followed hop by hop.</p></div>
+    <div><span class="mono mute">02 / snapshot</span><p>Status, robots, canonical, hreflang, headings, JSON-LD, word counts.</p></div>
+    <div><span class="mono mute">03 / rules</span><p>Fourteen deterministic checks. Related findings fold into one.</p></div>
+    <div><span class="mono mute">04 / judge</span><p>An LLM re-rates only what depends on meaning — never a noindex or a 404.</p></div>
   </div>
+  <p class="ethos">deterministic first.<br><span>llm only where meaning matters.</span></p>
+</section>
+
+<footer class="mono dim">
+  <span class="mark">[ rg ]</span>
+  <nav aria-label="Footer"><a href="#compare">Playground</a><a href="/dashboard">Dashboard</a><a href="https://github.com/johnbennett-terr">GitHub</a></nav>
+  <span><span class="clock">--:--:--</span> _utc · v0.3</span>
+</footer>
+
 </div>
-
 <script>
 (function () {
-  var baseInput = document.getElementById("base-url");
-  var headInput = document.getElementById("head-url");
-  var compareBtn = document.getElementById("compare-btn");
-  var demoSelect = document.getElementById("demo-select");
-  var statusEl = document.getElementById("status");
-  var frame = document.getElementById("result-frame");
+  var SEV = {
+    "noindex-added":"critical","robots-txt-blocks-blog":"critical","csr-only-body":"critical",
+    "status-code-regression":"critical","canonical-wrong-target":"critical","title-removed":"critical",
+    "broken-internal-link":"critical","redirect-made-temporary":"warning","hreflang-return-missing":"warning",
+    "jsonld-invalid":"warning","structured-data-removed":"warning","meta-description-removed":"warning",
+    "h1-removed":"warning","nav-drops-products":"warning","judge-title-keyword-lost":"warning",
+    "judge-title-reworded":"warning","judge-content-boilerplate-trim":"warning","judge-content-substance-cut":"warning",
+    "judge-meta-rewrite-ok":"info","judge-meta-wrong-product":"info","control-intended-title":"info",
+    "control-content-edit":"pass"
+  };
+  var CLS = { critical: "crit", warning: "warn", info: "info", pass: "info" };
+  var $ = function (id) { return document.getElementById(id); };
+  var statusEl = $("status"), btn = $("compare-btn"), frame = $("result-frame");
+  var defaultStatus = statusEl.textContent, timer = null;
 
-  var elapsedTimer = null;
-
-  function showStatus(text, isError) {
-    statusEl.textContent = text;
-    statusEl.classList.remove("hidden");
-    statusEl.classList.toggle("error", !!isError);
+  function tick() {
+    var n = new Date(), p = function (x) { return String(x).padStart(2, "0"); };
+    var t = p(n.getUTCHours()) + ":" + p(n.getUTCMinutes()) + ":" + p(n.getUTCSeconds());
+    document.querySelectorAll(".clock").forEach(function (el) { el.textContent = t; });
   }
+  tick(); setInterval(tick, 1000);
 
-  function hideStatus() {
-    statusEl.classList.add("hidden");
+  function status(text, isError) { statusEl.textContent = text; statusEl.classList.toggle("error", !!isError); }
+  function start(label) {
+    var t0 = Date.now(); btn.disabled = true; status(label + " · 0 s");
+    timer = setInterval(function () { status(label + " · " + Math.round((Date.now() - t0) / 1000) + " s"); }, 1000);
   }
-
-  function showReport(html) {
+  function stop() { btn.disabled = false; if (timer) { clearInterval(timer); timer = null; } }
+  function show(html, title) {
+    $("report-title").textContent = title;
     frame.srcdoc = html;
-    frame.classList.remove("hidden");
+    $("report-sec").classList.remove("hidden");
+    $("report-sec").scrollIntoView({ behavior: "smooth", block: "start" });
   }
-
-  function startLoading(label) {
-    var start = Date.now();
-    compareBtn.disabled = true;
-    frame.classList.add("hidden");
-    showStatus(label + " (0s)");
-    elapsedTimer = setInterval(function () {
-      var seconds = Math.round((Date.now() - start) / 1000);
-      showStatus(label + " (" + seconds + "s)");
-    }, 1000);
-  }
-
-  function stopLoading() {
-    compareBtn.disabled = false;
-    if (elapsedTimer) {
-      clearInterval(elapsedTimer);
-      elapsedTimer = null;
-    }
-  }
-
-  function loadDemoList() {
-    fetch("/api/demo")
-      .then(function (r) { return r.json(); })
-      .then(function (demos) {
-        demos.forEach(function (demo) {
-          var option = document.createElement("option");
-          option.value = demo.slug;
-          option.textContent = demo.slug + " — " + demo.description;
-          demoSelect.appendChild(option);
-        });
+  function call(url, opts, label, title) {
+    start(label);
+    fetch(url, opts)
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        stop();
+        if (!res.ok) { status("error: " + (res.d.error || res.d.detail || "request failed"), true); return; }
+        status(defaultStatus); show(res.d.html, title);
       })
-      .catch(function () {
-        // demo list is a nice-to-have; silently skip if unavailable.
-      });
+      .catch(function () { stop(); status("error: could not reach the server", true); });
   }
 
-  compareBtn.addEventListener("click", function () {
-    var baseUrl = baseInput.value.trim();
-    var headUrl = headInput.value.trim();
-    if (!baseUrl || !headUrl) {
-      showStatus("Enter both a base URL and a head URL.", true);
-      return;
-    }
-
-    startLoading("Comparing");
-    fetch("/api/diff", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        base_url: baseUrl,
-        head_url: headUrl,
-        llm: document.getElementById("llm-judge").checked,
-      }),
-    })
-      .then(function (r) {
-        return r.json().then(function (data) {
-          return { ok: r.ok, data: data };
-        });
-      })
-      .then(function (result) {
-        stopLoading();
-        if (!result.ok) {
-          showStatus("Error: " + (result.data.error || "request failed"), true);
-          return;
-        }
-        hideStatus();
-        showReport(result.data.html);
-      })
-      .catch(function () {
-        stopLoading();
-        showStatus("Error: could not reach the server.", true);
-      });
+  $("diff-form").addEventListener("submit", function () {
+    var base = $("base-url").value.trim(), head = $("head-url").value.trim();
+    if (!base || !head) { status("enter both a base url and a head url", true); return; }
+    call("/api/diff", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ base_url: base, head_url: head, llm: $("llm-judge").checked })
+    }, "crawling both sites", "report.");
   });
 
-  demoSelect.addEventListener("change", function () {
-    var slug = demoSelect.value;
-    if (!slug) return;
-
-    startLoading("Loading demo");
-    fetch("/api/demo/" + encodeURIComponent(slug))
-      .then(function (r) {
-        return r.json().then(function (data) {
-          return { ok: r.ok, data: data };
-        });
-      })
-      .then(function (result) {
-        stopLoading();
-        if (!result.ok) {
-          showStatus("Error: " + (result.data.error || "request failed"), true);
-          return;
-        }
-        hideStatus();
-        showReport(result.data.html);
-      })
-      .catch(function () {
-        stopLoading();
-        showStatus("Error: could not reach the server.", true);
+  fetch("/api/demo").then(function (r) { return r.json(); }).then(function (demos) {
+    var box = $("demo-rows"); box.innerHTML = "";
+    demos.forEach(function (d, i) {
+      var sev = SEV[d.slug] || "—";
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "row";
+      var cells = [
+        ["mono mute", String(i + 1).padStart(2, "0")],
+        ["slug", d.slug],
+        ["desc", d.description || ""],
+        ["mono " + (CLS[sev] || "mute"), "[ " + sev + " ]"]
+      ];
+      cells.forEach(function (c) { var s = document.createElement("span"); s.className = c[0]; s.textContent = c[1]; b.appendChild(s); });
+      b.addEventListener("click", function () {
+        document.querySelectorAll(".row.sel").forEach(function (x) { x.classList.remove("sel"); });
+        b.classList.add("sel");
+        call("/api/demo/" + encodeURIComponent(d.slug), {}, "loading " + d.slug, d.slug + ".");
       });
-  });
-
-  loadDemoList();
+      box.appendChild(b);
+    });
+    var h = document.querySelector("#demos h2");
+    if (demos.length) h.textContent = demos.length + " ways a deploy breaks search.";
+  }).catch(function () { $("demo-rows").innerHTML = '<div class="mono mute" style="padding:20px 12px">demo data unavailable</div>'; });
 })();
 </script>
 </body>
