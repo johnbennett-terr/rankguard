@@ -14,7 +14,7 @@ export const products = {
   "widget-c": {
     slug: "widget-c",
     name: "Widget C",
-    description: "A compact widget designed for tight spaces and light jobs.",
+    description: "Built for tight spaces and light jobs, this compact widget fits where larger ones won't.",
     price: "14.99",
   },
   "widget-d": {
