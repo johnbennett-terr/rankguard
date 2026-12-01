@@ -60,7 +60,6 @@ const newsletterBlock =
   "Subscribe to the Acme Widgets newsletter to get new posts, product announcements, and members-only discounts delivered to your inbox every month. We never share your email address with third parties, and you can unsubscribe with one click from any message. Follow Acme Widgets on social media for daily tips, and share this post with a friend who owns a widget. All content copyright Acme Widgets Inc. All rights reserved.";
 
 const shippingReturnsBody = [
-  promoBanner,
   "We get more questions about shipping and returns than almost any other topic, so we are putting the full policy in one place here instead of scattering it across checkout pages. This post covers how long shipping takes, what happens if a widget arrives damaged, and how our return window works.",
   "Standard shipping on any order ships from our single warehouse within two business days and typically arrives within a week, depending on distance. We do not currently offer expedited shipping, mostly because our order volume does not yet justify a second carrier contract, but we are watching demand closely and may add it if enough customers ask.",
   "If a widget arrives visibly damaged, take a photo before you even open the rest of the packaging and email our support address. We replace confirmed shipping damage at no cost and do not require the damaged unit to be returned first, since that just adds delay on top of an already frustrating experience.",
@@ -68,9 +67,6 @@ const shippingReturnsBody = [
   "Exchanges work the same way as returns, except we ship the replacement as soon as we receive tracking confirmation on the returned unit rather than waiting for it to physically arrive. This has occasionally cost us a unit that never showed up, but in practice it has made exchanges painless enough that customers keep choosing us for repeat purchases.",
   "International orders currently take longer than we would like, since we route everything through a single customs broker to keep paperwork consistent. We are upfront about this at checkout rather than quoting a domestic-speed estimate and letting customers find out otherwise, because a late widget is a minor annoyance but a surprise delay after a confident promise is a trust problem, and trust is harder to rebuild than a shipping estimate is to fix.",
   "If your situation does not fit neatly into any of the above, email us directly. Every policy on this page has an exception we have made for a reasonable request, and we would rather bend the policy once than lose a customer over a rule that was not written with their situation in mind.",
-  newsletterBlock,
-  promoBanner,
-  newsletterBlock,
 ].join(" ");
 
 const customerSpotlightBody = [
