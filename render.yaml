@@ -1,0 +1,13 @@
+# Render Blueprint for the RankGuard playground (FastAPI + static frontend).
+# Render -> New -> Blueprint -> pick this repo. It builds the root Dockerfile.
+services:
+  - type: web
+    name: rankguard
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false   # Render asks for the value on first deploy; never committed
